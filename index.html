@@ -521,17 +521,37 @@ Dzisiaj
 #nbedit button{padding:0 12px}
 #nbedit [hidden]{display:none}
 </style>
+<style>
+#book [hidden]{display:none!important}
+#bodyNote{height:clamp(195px,39dvh,520px);border:0;border-top:1px solid #eee;border-radius:0;padding:16px 0;font-size:18px}
+#writer .blackButton,#nbedit .blackButton{font-weight:700;padding:0 20px}
+#savedNote{display:block;color:#666;margin:12px 0}
+#nbedit label{display:block;font-size:15px}
+#nbedit input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:black}
+#nbedit .check{padding:10px 0}
+#nbedit h2{margin:0 0 18px}
+#nbedit{overflow:auto}
+</style>
 <div id="book">
-<div class="nbbar"><strong style="font-size:32px;letter-spacing:-1px">Notatki</strong><button onclick="switchBook(true)">Zadania ›</button></div>
+<div id="writer">
+<div class="nbbar"><button onclick="browse()">‹ Moje notatki</button><button class="blackButton" onclick="optionsNote()">Zapisz</button></div>
+<input id="nt" placeholder="Tytuł (opcjonalnie)" aria-label="Tytuł" maxlength="160">
+<textarea id="bodyNote" aria-label="Treść notatki" placeholder="Zacznij pisać…"></textarea>
+<div class="nbbar"><button onclick="clearText()">Odrzuć zmiany</button><button id="discard" onclick="trashNote()">Do kosza</button></div>
+<small id="savedNote" role="status"></small>
+</div>
+<div id="libraryPane" hidden>
+<div class="nbbar"><button onclick="resume()">‹ Pisanie</button><button onclick="switchBook(true)">Zadania ›</button></div>
 <input type="search" id="queryNote" placeholder="Szukaj w notatkach…" oninput="drawBook()">
 <div id="nb"></div>
-<dialog id="nbedit">
-<div class="nbbar"><label><input id="pinned" type="checkbox"> Przypnij</label><button class="blackButton" onclick="finishNote()">Gotowe</button></div>
-<input id="nt" placeholder="Tytuł" maxlength="160">
-<textarea id="bodyNote" placeholder="Zacznij pisać…"></textarea>
+</div><dialog id="nbedit">
+<h2>Zapisz notatkę</h2>
 <label>Folder<select id="nf"></select></label>
-<label>Oznaczenie<select id="nc"><option value="blue">🔵 Zwykła</option><option value="orange">🟠 Ważna</option><option value="red">🔴 Pilna</option><option value="green">🟢 Gotowe</option></select></label>
-<div class="nbbar"><small id="savedNote" role="status"></small><button id="discard" onclick="trashNote()">Do kosza</button></div>
+<label>Status<select id="nc"><option value="blue">🔵 Zwykła</option><option value="orange">🟠 Ważna</option><option value="red">🔴 Pilna</option><option value="green">🟢 Wykonana</option></select></label>
+<label class="check"><input type="checkbox" id="pinned"> Przypnij notatkę</label>
+<label class="check"><input type="checkbox" id="linkDay" onchange="$('dayBox').hidden=!this.checked"> Pokaż w kalendarzu</label>
+<label id="dayBox" hidden>Data<input type="date" id="nd"></label>
+<div class="nbbar" style="margin-top:16px"><button onclick="$('nbedit').close()">Wróć</button><button class="blackButton" onclick="finishNote()">Zapisz notatkę</button></div>
 </dialog>
 </div>
 <div id="oldList" hidden><button class="cancel" onclick="switchBook(false)">‹ Wróć do notatek</button>
@@ -584,7 +604,7 @@ Zadania i notatki są zapisywane lokalnie na urządzeniu.
 
 <h2>Informacje</h2>
 
-<p>BOSS PLANNER v1.1</p>
+<p>BOSS PLANNER v1.2</p>
 
 <p id="offlineStatus" class="subtitle">
 Sprawdzanie modułu offline...
@@ -634,7 +654,7 @@ Anuluj
 
 </dialog>
 
-<footer>BOSS PLANNER • v1.1</footer>
+<footer>BOSS PLANNER • v1.2</footer>
 
 </main>
 
@@ -769,6 +789,7 @@ function save() {
 }
 
 function setView(newView) {
+    if(newView==='notes') {if(!dirty)draft=undefined;resume()}
     view = newView;
     render();
     window.scrollTo(0,0);
@@ -854,6 +875,7 @@ function makeDay(date, showName) {
         )
     );
 
+    for(const n of dayNotes(key))marks.add(n.color);
     marks.forEach(priority => {
         const dot = document.createElement("span");
         dot.className = "dot";
@@ -1108,7 +1130,15 @@ function renderTasks() {
     const list = $("tasks");
     list.innerHTML = "";
 
-    if(!entries.length) {
+    const linked=dayNotes(key);
+    if(linked.length)$('taskCount').textContent+=' · Notatki: '+linked.length;
+    for(const n of linked){
+      const row=node(list,'button','', '',()=>editNote(n));
+      row.style.cssText='display:block;width:100%;margin:12px 0;padding:14px;text-align:left;overflow-wrap:anywhere;border-left:5px solid '+colors[n.color];
+      node(row,'small','Notatka · '+statuses[n.color]+(n.folder?' · '+n.folder:''));
+      node(row,'div',(n.title||n.body).slice(0,100)).style.marginTop='5px';
+    }
+    if(!entries.length&&!linked.length) {
         list.innerHTML =
             '<div class="empty">Brak zadań na ten dzień.</div>';
     }
@@ -1216,7 +1246,7 @@ let book={folders:['Projekty','Praca','Prywatne','Pomysły'],notes:[]}, folder=n
 function validBook(b){
  return b && Array.isArray(b.folders)&&b.folders.every(f=>typeof f==='string'&&f.trim())&&
  Array.isArray(b.notes)&&b.notes.every(n=>n&&['title','body','folder','color','id'].every(k=>typeof n[k]==='string')&&
- (!n.folder||b.folders.includes(n.folder))&&Object.hasOwn(colors,n.color)&&typeof n.pin==='boolean'&&typeof n.trash==='boolean'&&Number.isFinite(n.time))&&new Set(b.notes.map(n=>n.id)).size===b.notes.length
+ (!n.folder||b.folders.includes(n.folder))&&(!n.day||(typeof n.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(n.day)))&&Object.hasOwn(colors,n.color)&&typeof n.pin==='boolean'&&typeof n.trash==='boolean'&&Number.isFinite(n.time))&&new Set(b.notes.map(n=>n.id)).size===b.notes.length
 }
 try{
  const raw=localStorage.getItem(bookKey);
@@ -1253,7 +1283,7 @@ function drawBook(){
  else node(r,'i').style.cssText='height:37px;width:5px;flex:none;border-radius:6px;background:'+colors[n.color];
  const block=node(r,'div');block.style.minWidth='0';
  node(block,'b',n.title||n.body.slice(0,70));
- node(block,'small',bin?'Przywróć ↩':pin?n.body||n.folder||'Bez folderu':(n.folder||'Bez folderu')+' · '+new Date(n.time).toLocaleDateString('pl-PL'))
+ node(block,'small',statuses[n.color]+(n.day?' · '+n.day:'')+' · '+(bin?'Przywróć ↩':pin?n.body||n.folder||'Bez folderu':(n.folder||'Bez folderu')+' · '+new Date(n.time).toLocaleDateString('pl-PL')))
  }
  if(bin||folder!==null){
  const bar=node(root,'div','','nbbar');node(bar,'button','‹ Wszystkie','',()=>place());
@@ -1282,33 +1312,69 @@ function folderEdit(old){
  if(!commitBook({folders:old?book.folders.map(x=>x===old?f:x):[...book.folders,f],notes:book.notes.map(n=>n.folder===old?{...n,folder:f}:n)}))return alert('Błąd zapisu');
  place(f)
 }
+const statuses={blue:'Zwykła',orange:'Ważna',red:'Pilna',green:'Wykonana'};
+const dayNotes=key=>book.notes.filter(n=>!n.trash&&n.day===key);
+const scratchKey='bossPlannerDraft12';
+let dirty=false;
+function browse(){
+ switchBook(false);$('writer').hidden=true;$('libraryPane').hidden=false;place();window.scrollTo(0,0)
+}
+function resume(){
+ if(locked)return browse();
+ switchBook(false);$('writer').hidden=false;$('libraryPane').hidden=true;
+ if(!draft){
+ let d;
+ try{d=JSON.parse(localStorage.getItem(scratchKey))}catch{}
+ const old=book.notes.find(n=>n.id===d?.id&&!n.trash);
+ loadText(old);
+ if(d){$('nt').value=d.title;$('bodyNote').value=d.body;keepText()}
+ }
+}
+function loadText(n){
+ draft=n||{id:crypto.randomUUID(),title:'',body:'',folder:folder||'',color:'blue',pin:false,trash:false};
+ $('nt').value=draft.title;$('bodyNote').value=draft.body;$('discard').hidden=!n;
+ dirty=false;$('savedNote').textContent=''
+}
+function keepText(){
+ const title=$('nt').value,body=$('bodyNote').value;
+ dirty=title!==draft.title||body!==draft.body;
+ try{
+ if(dirty)localStorage.setItem(scratchKey,JSON.stringify({title,body,id:draft.id}));
+ else localStorage.removeItem(scratchKey);
+ $('savedNote').textContent=dirty?'Szkic na tym urządzeniu':''
+ }catch{$('savedNote').textContent='Błąd zapisu szkicu. Skopiuj tekst.'}
+}
+$('nt').oninput=$('bodyNote').oninput=keepText;
+function clearText(){
+ if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return;
+ loadText(book.notes.find(n=>n.id===draft.id));keepText()
+}
 function editNote(n){
  if(locked)return;
- if(bin)place();
- draft=n?{...n}:{id:crypto.randomUUID(),title:'',body:'',folder:folder||'',color:'blue',pin:false,trash:false};
- $('nt').value=draft.title;$('bodyNote').value=draft.body;$('nc').value=draft.color;$('pinned').checked=draft.pin;
+ const same=n&&draft?.id===n.id;
+ if(!same&&dirty&&!confirm('Odrzucić bieżący szkic i otworzyć inną notatkę?'))return;
+ if(!same){loadText(n);keepText()}
+ view='notes';resume();render();window.scrollTo(0,0);$('bodyNote').focus()
+}
+function optionsNote(){
+ if(!$('nt').value.trim()&&!$('bodyNote').value.trim())return $('bodyNote').focus();
+ const current=book.notes.find(n=>n.id===draft.id)||draft;
  $('nf').replaceChildren(new Option('Bez folderu',''),...book.folders.map(f=>new Option(f,f)));
- $('nf').value=draft.folder;$('savedNote').textContent='';$('discard').hidden=!n;
- $('nbedit').showModal();$('nt').focus()
+ $('nf').value=current.folder;$('nc').value=current.color;$('pinned').checked=current.pin;
+ $('linkDay').checked=!!current.day;$('dayBox').hidden=!current.day;
+ $('nd').value=current.day||dateKey(selected);$('nbedit').showModal()
 }
-function storeNote(){
- const n={...draft,title:$('nt').value,body:$('bodyNote').value,folder:$('nf').value,color:$('nc').value,pin:$('pinned').checked};
- if(!n.title.trim()&&!n.body.trim()){
- $('savedNote').textContent=draft.time?'Uzupełnij lub przenieś do kosza':'';
- return !draft.time
- }
- if(JSON.stringify(n)===JSON.stringify(draft))return true;
- n.time=Date.now();
- if(!commitBook({...book,notes:[n,...book.notes.filter(x=>x.id!==n.id)]})){
- $('savedNote').textContent='Błąd zapisu. Skopiuj tekst.';return false}
- draft=n;$('savedNote').textContent='Zapisano ✓';$('discard').hidden=false;return true
+function finishNote(){
+ const day=$('linkDay').checked?$('nd').value:'';
+ if($('linkDay').checked&&!/^\d{4}-\d{2}-\d{2}$/.test(day))return alert('Wybierz datę.');
+ const n={...draft,title:$('nt').value,body:$('bodyNote').value,folder:$('nf').value,color:$('nc').value,pin:$('pinned').checked,day,time:Date.now()};
+ if(!commitBook({...book,notes:[n,...book.notes.filter(x=>x.id!==n.id)]}))return alert('Błąd zapisu. Skopiuj tekst.');
+ $('nbedit').close();folder=null;loadText();keepText();$('savedNote').textContent='Zapisano ✓'+(day?' · '+fullDate(parseDate(day)):'');window.scrollTo(0,0)
 }
-for(const k of ['nt','bodyNote','nf','nc','pinned'])$(k).oninput=storeNote;
-$('nbedit').oncancel=e=>{e.preventDefault();finishNote()};
-function finishNote(){if(storeNote()){$('nbedit').close();drawBook()}}
 function trashNote(){
+ if(!confirm('Przenieść notatkę do kosza?'))return;
  if(!commitBook({...book,notes:book.notes.map(n=>n.id===draft.id?{...n,trash:true}:n)}))return alert('Błąd zapisu');
- $('nbedit').close();drawBook()
+ loadText();keepText();browse()
 }
 function restore(n){
  if(confirm('Przywrócić notatkę?')){
@@ -1437,6 +1503,7 @@ function importBackup(file) {
                 throw Error()
             }
             place();
+            if(backup.version===2){draft=undefined;dirty=false}
             tasks = validated;
             render();
 
