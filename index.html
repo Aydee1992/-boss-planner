@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#101010">
 <title>BOSS PLANNER</title>
 
 <style>
@@ -12,47 +12,67 @@
     box-sizing: border-box;
 }
 
+:root {
+    color-scheme: dark;
+    --gold: #d4b477;
+    --background: #101010;
+    --panel: #191919;
+    --border: #363636;
+}
+
 body {
     margin: 0;
-    padding: 20px 14px;
-    background: #101010;
-    color: #ffffff;
+    padding: 18px 14px 110px;
+    background: var(--background);
+    color: white;
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    min-height: 100vh;
 }
 
 h1 {
     text-align: center;
-    color: #d4b477;
+    color: var(--gold);
     font-family: Georgia, serif;
-    font-size: 30px;
+    font-size: 28px;
     letter-spacing: 2px;
-    padding: 20px 0;
+    margin: 25px 0;
+}
+
+button {
+    background: #222;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px;
+    min-height: 44px;
 }
 
 .navigation {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
-button {
-    background: #222222;
-    border: 1px solid #444444;
-    color: #d4b477;
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-#weekTitle {
+#calendarTitle {
     text-align: center;
-    font-size: 16px;
+    font-weight: bold;
 }
 
-.week {
+#weekNumber {
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+}
+
+.todayButton {
+    display: block;
+    margin: 0 auto 18px;
+}
+
+.calendar {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 5px;
@@ -61,94 +81,127 @@ button {
 .day {
     background: #1d1d1d;
     border: 1px solid #363636;
-    border-radius: 12px;
+    border-radius: 10px;
     text-align: center;
     padding: 12px 0;
     min-width: 0;
+    color: white;
 }
 
 .day.selected {
-    border-color: #d4b477;
     background: #393020;
-    color: #e8ca91;
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.day.today {
+    box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.day.otherMonth {
+    opacity: 0.35;
 }
 
 .day-name {
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .day-number {
-    font-size: 23px;
-    margin: 8px 0;
+    font-size: 22px;
+    margin: 6px 0;
+}
+
+.month .day-number {
+    font-size: 17px;
+}
+
+.month .day {
+    padding: 8px 0;
 }
 
 .dots {
     display: flex;
     justify-content: center;
     gap: 3px;
-    min-height: 8px;
+    min-height: 7px;
 }
 
 .dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
+}
+
+.weekday {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    padding-bottom: 8px;
 }
 
 .panel {
     margin-top: 24px;
-    background: #191919;
+    background: var(--panel);
     border: 1px solid #454039;
     border-radius: 20px;
-    padding: 16px;
+    padding: 15px;
 }
 
 h2 {
+    color: var(--gold);
     font-size: 18px;
-    color: #d4b477;
-    margin-bottom: 20px;
+    margin-top: 5px;
 }
 
 .task {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     background: #252525;
     border-radius: 12px;
-    padding: 12px;
+    padding: 10px;
     margin-bottom: 10px;
     border-left: 4px solid;
-}
-
-.task span {
-    flex: 1;
-    overflow-wrap: anywhere;
 }
 
 .task input {
     width: 22px;
     height: 22px;
-    accent-color: #d4b477;
+    flex-shrink: 0;
+    accent-color: var(--gold);
+}
+
+.taskContent {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.taskDate {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 5px;
 }
 
 .done {
     text-decoration: line-through;
-    opacity: 0.6;
+    opacity: 0.5;
 }
 
-.delete {
-    border: none;
+.smallButton {
+    padding: 8px;
     background: transparent;
-    color: #aaaaaa;
+    border: none;
+    color: #aaa;
 }
 
-textarea, select {
+textarea, select, input[type="date"] {
     width: 100%;
-    background: #222222;
+    background: #222;
     color: white;
-    border: 1px solid #444444;
+    border: 1px solid #444;
     border-radius: 12px;
-    padding: 13px;
+    padding: 12px;
     font-size: 16px;
     margin-top: 12px;
 }
@@ -156,16 +209,68 @@ textarea, select {
 .add {
     width: 100%;
     margin-top: 12px;
-    background: #d4b477;
-    color: #111111;
+    background: var(--gold);
+    color: #111;
     font-weight: bold;
 }
 
+.bottomNav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    background: #191919;
+    border-top: 1px solid #454039;
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+}
+
+.bottomNav button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 13px;
+}
+
+.bottomNav button.active {
+    color: var(--gold);
+}
+
+.navIcon {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
 footer {
-    text-align: center;
-    color: #777777;
+    color: #777;
     font-size: 12px;
-    margin-top: 30px;
+    text-align: center;
+    margin-top: 25px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+dialog {
+    width: calc(100% - 32px);
+    max-width: 450px;
+    background: #191919;
+    border: 1px solid var(--gold);
+    color: white;
+    border-radius: 20px;
+    padding: 20px;
+}
+
+dialog::backdrop {
+    background: rgba(0,0,0,0.8);
+}
+
+.cancel {
+    width: 100%;
+    margin-top: 10px;
 }
 </style>
 </head>
@@ -174,15 +279,26 @@ footer {
 
 <h1>BOSS PLANNER</h1>
 
+<section id="calendarSection">
+
 <div class="navigation">
-    <button onclick="changeWeek(-1)">❮</button>
-    <div id="weekTitle"></div>
-    <button onclick="changeWeek(1)">❯</button>
+    <button onclick="navigate(-1)">❮</button>
+    <div>
+        <div id="calendarTitle"></div>
+        <div id="weekNumber"></div>
+    </div>
+    <button onclick="navigate(1)">❯</button>
 </div>
 
-<div class="week" id="week"></div>
+<button class="todayButton" onclick="goToday()">
+    Dzisiaj
+</button>
 
-<div class="panel">
+<div id="calendar" class="calendar"></div>
+
+</section>
+
+<div class="panel" id="dayPanel">
     <h2 id="selectedDate"></h2>
 
     <div id="tasks"></div>
@@ -201,9 +317,56 @@ footer {
     </button>
 </div>
 
-<footer>BOSS PLANNER • v0.1</footer>
+<div id="allPanel" class="panel hidden">
+    <h2>Nadchodzące zadania</h2>
+    <div id="allTasks"></div>
+</div>
+
+<dialog id="editDialog">
+    <h2>Edytuj notatkę</h2>
+
+    <textarea id="editText" rows="4"></textarea>
+
+    <select id="editPriority">
+        <option value="blue">🔵 Zwykłe</option>
+        <option value="orange">🟠 Ważne</option>
+        <option value="red">🔴 Pilne</option>
+    </select>
+
+    <p>Data zadania:</p>
+    <input type="date" id="editDate">
+
+    <button class="add" onclick="saveEdit()">
+        Zapisz zmiany
+    </button>
+
+    <button class="cancel"
+        onclick="document.getElementById('editDialog').close()">
+        Anuluj
+    </button>
+</dialog>
+
+<footer>BOSS PLANNER • v0.2</footer>
+
+<nav class="bottomNav">
+    <button id="weekTab" onclick="setView('week')">
+        <span class="navIcon">▤</span>
+        Tydzień
+    </button>
+
+    <button id="monthTab" onclick="setView('month')">
+        <span class="navIcon">▦</span>
+        Miesiąc
+    </button>
+
+    <button id="notesTab" onclick="setView('notes')">
+        <span class="navIcon">☷</span>
+        Notatki
+    </button>
+</nav>
 
 <script>
+
 const colors = {
     blue: "#459eff",
     orange: "#ffa640",
@@ -211,33 +374,63 @@ const colors = {
     green: "#56b870"
 };
 
-let tasks = {};
-
-try {
-    tasks = JSON.parse(
-        localStorage.getItem("bossPlannerTasks") || "{}"
-    );
-} catch {
-    tasks = {};
-}
-
-let selected = new Date();
-let weekStart = new Date();
-
-weekStart.setDate(
-    weekStart.getDate() -
-    (weekStart.getDay() + 6) % 7
-);
-
 const names = [
     "Pon", "Wt", "Śr", "Czw",
     "Pt", "Sob", "Ndz"
 ];
 
-function dateKey(date) {
-    return date.getFullYear() + "-" +
-        String(date.getMonth() + 1).padStart(2, "0") + "-" +
-        String(date.getDate()).padStart(2, "0");
+let tasks = {};
+
+try {
+    tasks = JSON.parse(
+        localStorage.getItem("bossPlannerTasks") || "{}"
+    ) || {};
+} catch {
+    tasks = {};
+}
+
+let selected = new Date();
+let view = "week";
+let editing = null;
+
+function dateKey(d) {
+    return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+}
+
+function parseDate(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d, 12);
+}
+
+function monday(d) {
+    const date = new Date(d);
+    date.setDate(
+        date.getDate() - (date.getDay() + 6) % 7
+    );
+    return date;
+}
+
+function weekNumber(d) {
+    const date = new Date(Date.UTC(
+        d.getFullYear(),
+        d.getMonth(),
+        d.getDate()
+    ));
+
+    date.setUTCDate(
+        date.getUTCDate() + 4 -
+        (date.getUTCDay() || 7)
+    );
+
+    const start = new Date(
+        Date.UTC(date.getUTCFullYear(), 0, 1)
+    );
+
+    return Math.ceil(
+        (((date - start) / 86400000) + 1) / 7
+    );
 }
 
 function save() {
@@ -247,18 +440,41 @@ function save() {
             JSON.stringify(tasks)
         );
     } catch {
-        alert("Nie udało się zapisać notatek.");
+        alert("Nie udało się zapisać danych.");
     }
 }
 
-function changeWeek(direction) {
-    weekStart.setDate(
-        weekStart.getDate() + direction * 7
-    );
+function setView(newView) {
+    view = newView;
+    render();
+}
 
-    selected.setDate(
-        selected.getDate() + direction * 7
-    );
+function goToday() {
+    selected = new Date();
+    render();
+}
+
+function navigate(direction) {
+    if (view === "week") {
+        selected.setDate(
+            selected.getDate() + direction * 7
+        );
+    } else {
+        const day = selected.getDate();
+
+        selected.setDate(1);
+        selected.setMonth(
+            selected.getMonth() + direction
+        );
+
+        const last = new Date(
+            selected.getFullYear(),
+            selected.getMonth() + 1,
+            0
+        ).getDate();
+
+        selected.setDate(Math.min(day, last));
+    }
 
     render();
 }
@@ -285,66 +501,263 @@ function addTask() {
     render();
 }
 
-function render() {
-    const week = document.getElementById("week");
+function makeDay(date, showName) {
+    const key = dateKey(date);
+    const button = document.createElement("button");
 
-    week.innerHTML = "";
+    button.className = "day";
 
-    const end = new Date(weekStart);
-    end.setDate(end.getDate() + 6);
+    if (key === dateKey(selected)) {
+        button.classList.add("selected");
+    }
 
-    const format = {
-        day: "numeric",
-        month: "short"
+    if (key === dateKey(new Date())) {
+        button.classList.add("today");
+    }
+
+    if (
+        view === "month" &&
+        date.getMonth() !== selected.getMonth()
+    ) {
+        button.classList.add("otherMonth");
+    }
+
+    if (showName) {
+        const label = document.createElement("div");
+        label.className = "day-name";
+        label.textContent = names[
+            (date.getDay() + 6) % 7
+        ];
+        button.appendChild(label);
+    }
+
+    const number = document.createElement("div");
+    number.className = "day-number";
+    number.textContent = date.getDate();
+
+    button.appendChild(number);
+
+    const dots = document.createElement("div");
+    dots.className = "dots";
+
+    const priorities = new Set(
+        (tasks[key] || []).map(
+            t => t.done ? "green" : t.priority
+        )
+    );
+
+    priorities.forEach(priority => {
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        dot.style.background = colors[priority];
+        dots.appendChild(dot);
+    });
+
+    button.appendChild(dots);
+
+    button.onclick = () => {
+        selected = new Date(date);
+        render();
     };
 
-    document.getElementById("weekTitle").textContent =
-        weekStart.toLocaleDateString("pl-PL", format) +
-        " – " +
-        end.toLocaleDateString("pl-PL", format);
+    return button;
+}
 
-    for (let i = 0; i < 7; i++) {
-        const date = new Date(weekStart);
-        date.setDate(date.getDate() + i);
+function renderCalendar() {
+    const calendar = document.getElementById("calendar");
+    const title = document.getElementById("calendarTitle");
+    const weekLabel = document.getElementById("weekNumber");
 
-        const key = dateKey(date);
-        const day = document.createElement("button");
+    calendar.innerHTML = "";
+    calendar.className = "calendar " + view;
 
-        day.className = "day";
+    if (view === "week") {
+        const start = monday(selected);
+        const end = new Date(start);
 
-        if (key === dateKey(selected)) {
-            day.classList.add("selected");
-        }
+        end.setDate(end.getDate() + 6);
 
-        day.innerHTML =
-            '<div class="day-name">' + names[i] + '</div>' +
-            '<div class="day-number">' + date.getDate() + '</div>';
-
-        const dots = document.createElement("div");
-        dots.className = "dots";
-
-        const priorities = new Set(
-            (tasks[key] || []).map(
-                t => t.done ? "green" : t.priority
-            )
-        );
-
-        priorities.forEach(priority => {
-            const dot = document.createElement("div");
-            dot.className = "dot";
-            dot.style.background = colors[priority];
-            dots.appendChild(dot);
-        });
-
-        day.appendChild(dots);
-
-        day.onclick = () => {
-            selected = date;
-            render();
+        const format = {
+            day: "numeric",
+            month: "short"
         };
 
-        week.appendChild(day);
+        title.textContent =
+            start.toLocaleDateString("pl-PL", format) +
+            " – " +
+            end.toLocaleDateString("pl-PL", format);
+
+        weekLabel.textContent =
+            "Tydzień " + weekNumber(selected);
+
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(start);
+            d.setDate(d.getDate() + i);
+            calendar.appendChild(makeDay(d, true));
+        }
     }
+
+    if (view === "month") {
+        title.textContent = selected.toLocaleDateString(
+            "pl-PL",
+            { month: "long", year: "numeric" }
+        );
+
+        weekLabel.textContent = "";
+
+        names.forEach(name => {
+            const label = document.createElement("div");
+            label.className = "weekday";
+            label.textContent = name;
+            calendar.appendChild(label);
+        });
+
+        const first = new Date(
+            selected.getFullYear(),
+            selected.getMonth(),
+            1
+        );
+
+        const start = monday(first);
+
+        const last = new Date(
+            selected.getFullYear(),
+            selected.getMonth() + 1,
+            0
+        );
+
+        const cells = Math.ceil(
+            (((first.getDay() + 6) % 7) +
+            last.getDate()) / 7
+        ) * 7;
+
+        for (let i = 0; i < cells; i++) {
+            const d = new Date(start);
+            d.setDate(d.getDate() + i);
+            calendar.appendChild(makeDay(d, false));
+        }
+    }
+}
+
+function openEdit(key, index) {
+    const task = tasks[key][index];
+
+    editing = { key, index };
+
+    document.getElementById("editText").value =
+        task.text;
+
+    document.getElementById("editPriority").value =
+        task.priority;
+
+    document.getElementById("editDate").value = key;
+
+    document.getElementById("editDialog").showModal();
+}
+
+function saveEdit() {
+    if (!editing) return;
+
+    const text =
+        document.getElementById("editText").value.trim();
+
+    const newKey =
+        document.getElementById("editDate").value;
+
+    if (!text || !newKey) {
+        alert("Uzupełnij notatkę i datę.");
+        return;
+    }
+
+    const task = tasks[editing.key][editing.index];
+
+    task.text = text;
+    task.priority =
+        document.getElementById("editPriority").value;
+
+    if (newKey !== editing.key) {
+        tasks[editing.key].splice(editing.index, 1);
+
+        if (!tasks[newKey]) tasks[newKey] = [];
+
+        tasks[newKey].push(task);
+    }
+
+    selected = parseDate(newKey);
+    editing = null;
+
+    document.getElementById("editDialog").close();
+
+    save();
+    render();
+}
+
+function taskRow(task, key, index, showDate) {
+    const row = document.createElement("div");
+    row.className = "task";
+
+    row.style.borderColor =
+        colors[task.done ? "green" : task.priority];
+
+    const check = document.createElement("input");
+
+    check.type = "checkbox";
+    check.checked = task.done;
+    check.setAttribute("aria-label", "Oznacz jako wykonane");
+
+    check.onchange = () => {
+        task.done = check.checked;
+        save();
+        render();
+    };
+
+    const content = document.createElement("div");
+    content.className = "taskContent";
+
+    const text = document.createElement("div");
+    text.textContent = task.text;
+
+    if (task.done) text.className = "done";
+
+    content.appendChild(text);
+
+    if (showDate) {
+        const date = document.createElement("div");
+        date.className = "taskDate";
+
+        date.textContent = parseDate(key)
+            .toLocaleDateString("pl-PL");
+
+        content.appendChild(date);
+    }
+
+    const edit = document.createElement("button");
+    edit.className = "smallButton";
+    edit.textContent = "✎";
+    edit.setAttribute("aria-label", "Edytuj");
+
+    edit.onclick = () => openEdit(key, index);
+
+    const remove = document.createElement("button");
+    remove.className = "smallButton";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Usuń");
+
+    remove.onclick = () => {
+        if (confirm("Usunąć notatkę?")) {
+            tasks[key].splice(index, 1);
+            save();
+            render();
+        }
+    };
+
+    row.append(check, content, edit, remove);
+
+    return row;
+}
+
+function renderTasks() {
+    const key = dateKey(selected);
 
     document.getElementById("selectedDate").textContent =
         selected.toLocaleDateString("pl-PL", {
@@ -357,7 +770,6 @@ function render() {
     const list = document.getElementById("tasks");
     list.innerHTML = "";
 
-    const key = dateKey(selected);
     const entries = tasks[key] || [];
 
     if (!entries.length) {
@@ -365,43 +777,69 @@ function render() {
     }
 
     entries.forEach((task, index) => {
-        const row = document.createElement("div");
-        row.className = "task";
-
-        row.style.borderColor =
-            colors[task.done ? "green" : task.priority];
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = task.done;
-
-        checkbox.onchange = () => {
-            task.done = checkbox.checked;
-            save();
-            render();
-        };
-
-        const text = document.createElement("span");
-        text.textContent = task.text;
-
-        if (task.done) text.className = "done";
-
-        const remove = document.createElement("button");
-        remove.className = "delete";
-        remove.textContent = "×";
-
-        remove.onclick = () => {
-            entries.splice(index, 1);
-            save();
-            render();
-        };
-
-        row.append(checkbox, text, remove);
-        list.appendChild(row);
+        list.appendChild(
+            taskRow(task, key, index, false)
+        );
     });
 }
 
+function renderAll() {
+    const list = document.getElementById("allTasks");
+    list.innerHTML = "";
+
+    const today = dateKey(new Date());
+    let count = 0;
+
+    Object.keys(tasks).sort().forEach(key => {
+        if (key < today) return;
+
+        tasks[key].forEach((task, index) => {
+            if (task.done) return;
+
+            list.appendChild(
+                taskRow(task, key, index, true)
+            );
+
+            count++;
+        });
+    });
+
+    if (count === 0) {
+        list.textContent = "Brak nadchodzących zadań.";
+    }
+}
+
+function render() {
+    document.getElementById("weekTab")
+        .classList.toggle("active", view === "week");
+
+    document.getElementById("monthTab")
+        .classList.toggle("active", view === "month");
+
+    document.getElementById("notesTab")
+        .classList.toggle("active", view === "notes");
+
+    const notesView = view === "notes";
+
+    document.getElementById("calendarSection")
+        .classList.toggle("hidden", notesView);
+
+    document.getElementById("dayPanel")
+        .classList.toggle("hidden", notesView);
+
+    document.getElementById("allPanel")
+        .classList.toggle("hidden", !notesView);
+
+    if (notesView) {
+        renderAll();
+    } else {
+        renderCalendar();
+        renderTasks();
+    }
+}
+
 render();
+
 </script>
 
 </body>
