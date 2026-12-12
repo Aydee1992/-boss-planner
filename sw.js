@@ -1,4 +1,4 @@
-const CACHE_NAME = "boss-planner-v14";
+const CACHE_NAME = "boss-planner-v15";
 
 const FILES = [
     "./",

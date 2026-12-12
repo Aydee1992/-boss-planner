@@ -438,16 +438,12 @@ footer {
 
 <header class="header">
 
-<button class="iconButton" onclick="goToday()"
-aria-label="Dzisiaj">
+<button class="iconButton" id="settingsTab" aria-label="Ustawienia" onclick="setView('settings')">
 <svg viewBox="0 0 24 24">
-<rect x="3" y="5" width="18" height="16" rx="3"/>
-<path d="M7 3v4M17 3v4M3 10h18"/>
-</svg>
-</button>
-
-<h1>BOSS PLANNER</h1>
-
+<circle cx="12" cy="12" r="3"/>
+<path d="M10 3h4l1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/>
+</svg></button>
+<h1 id="brand">BOSS HOME</h1>
 <button class="iconButton blackButton"
 onclick="view==='notes'&&!$('book').hidden?editNote():openAdd()" aria-label="Dodaj zadanie">
 <svg viewBox="0 0 24 24">
@@ -457,7 +453,58 @@ onclick="view==='notes'&&!$('book').hidden?editNote():openAdd()" aria-label="Dod
 
 </header>
 
+<style>
+#homePanel[hidden],#trainingPanel[hidden],#financePanel[hidden]{display:none}
+#homePanel h2{font-size:clamp(25px,7vw,34px);letter-spacing:-1px;margin:6px 0 20px}
+#homeDate{font-size:14px;color:#666}
+.money{padding:16px 19px;background:#111;border-radius:20px;color:white}
+.money button{background:none;color:white;text-align:left;padding:0}
+#eyeBtn{width:44px;text-align:center;background:#292929;border-radius:50%}
+#amountBtn{font-size:clamp(26px,8vw,42px);font-weight:770;letter-spacing:-1px;display:block;width:100%;overflow-wrap:anywhere;margin:5px 0 12px}
+#moneyInfo{font-size:14px;border-top:1px solid #444;padding-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.tiles button{text-align:left;padding:16px;border-radius:18px;background:linear-gradient(135deg,#fafafa,#eee);border:1px solid #eee;min-width:0}
+.tiles b{display:block;font-size:21px;margin:11px 0 6px}
+.tiles small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#555}
+.tiles svg{width:31px;height:31px}
+.tiles .nbbar{height:42px}
+#ring{width:43px;height:43px;border-radius:50%;display:grid;place-items:center}
+#ratio{display:grid;place-items:center;background:#fafafa;border-radius:50%;width:35px;height:35px;font-size:12px;font-weight:700}
+.todayBox{border:1px solid #ddd;border-radius:18px;padding:12px 16px}
+.todayBox h3{margin:0;font-size:22px}
+.todayBox .task{flex-wrap:wrap}
+#period{padding:4px;background:#f5f5f5;border-radius:14px;margin-bottom:16px;display:flex}
+#period button{flex:1}
+#period .active{background:#111;color:white}
+#balanceInput{width:100%;font-size:22px;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0}
+#homeLists{max-height:80dvh;overflow:auto}
+.bottomNav button{min-width:0}
+</style>
+<section hidden id="homePanel">
+<div id="homeDate"></div><h2>Dzień dobry, Boss</h2>
+<div class="money">
+<div class="nbbar"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h16V8M21 12h-6v4h6"/></svg> &nbsp; Dostępne środki</span><button id="eyeBtn" onclick="toggleCash()"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3L21 21"/></svg></button></div>
+<button id="amountBtn" onclick="setView('finance')"></button>
+<button id="moneyInfo" onclick="setView('finance')"><span id="cashHint"></span><span>›</span></button>
+</div>
+<div class="tiles">
+<button onclick="setView('training')"><div class="nbbar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 12h10M4 5h3v14H4zM17 5h3v14h-3zM1 9v6M23 9v6"/></svg><span>›</span></div><b>Trening</b><small id="gymText"></small></button>
+<button onclick="homeShopping()"><div class="nbbar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-9H6M10 20h.1M18 20h.1"/></svg><span id="ring"><span id="ratio"></span></span></div><b>Zakupy</b><small id="listText"></small></button>
+</div>
+<div class="todayBox"><div class="nbbar"><h3>Dzisiaj</h3><button onclick="goToday()">Kalendarz ›</button></div><div id="homeRows"></div></div>
+</section>
+<dialog id="homeLists"><h2>Listy zakupów</h2><div id="listChoices"></div><button class="cancel" onclick="$('homeLists').close()">Zamknij</button></dialog>
+<section id="financePanel" hidden class="panel"><h2>Finanse</h2>
+<p>Wpisz ręcznie saldo w złotych. Kwota pozostaje na tym urządzeniu i nie jest częścią eksportu JSON.</p>
+<label for="balanceInput">Nowe saldo (PLN)</label><input id="balanceInput" inputmode="decimal" placeholder="0,00" autocomplete="off">
+<button class="add" onclick="saveCash()">Zapisz saldo</button>
+<button class="cancel" id="privacy" onclick="toggleCash()"></button>
+<button class="cancel" id="removeCash" onclick="clearCash()">Usuń saldo</button>
+</section>
+<section id="trainingPanel" hidden class="panel"><h2>Trening</h2><p>Treningi są zadaniami w kalendarzu. Zacznij nazwę od słowa „Trening”.</p>
+<button class="add" onclick="openAdd();$('editText').value='Trening – ';$('editText').focus()">+ Zaplanuj trening</button><div id="workouts"></div></section>
 <section id="calendarSection">
+<div id="period"><button id="weekTab" onclick="setView('week')">Tydzień</button><button id="monthTab" onclick="setView('month')">Miesiąc</button></div>
 
 <div class="navigation">
 
@@ -604,7 +651,7 @@ Zadania i notatki są zapisywane lokalnie na urządzeniu.
 
 <h2>Informacje</h2>
 
-<p>BOSS PLANNER v1.3</p>
+<p>BOSS PLANNER v1.4</p>
 
 <p id="offlineStatus" class="subtitle">
 Sprawdzanie modułu offline...
@@ -626,7 +673,7 @@ Odśwież aplikację
 
 <h2 id="dialogTitle">Nowe zadanie</h2>
 
-<label for="editText">Treść notatki</label>
+<label for="editText">Treść zadania</label>
 
 <textarea id="editText" rows="4"
 placeholder="Co masz do zrobienia?"></textarea>
@@ -654,7 +701,7 @@ Anuluj
 
 </dialog>
 
-<footer>BOSS PLANNER • v1.3</footer>
+<footer>BOSS PLANNER • v1.4</footer>
 
 </main>
 <style>
@@ -687,24 +734,8 @@ Anuluj
 </dialog>
 
 <nav class="bottomNav">
-
-<button id="weekTab" onclick="setView('week')">
-<svg viewBox="0 0 24 24">
-<rect x="3" y="5" width="18" height="16" rx="3"/>
-<path d="M7 3v4M17 3v4M3 10h18M7 15h10"/>
-</svg>
-Tydzień
-</button>
-
-<button id="monthTab" onclick="setView('month')">
-<svg viewBox="0 0 24 24">
-<rect x="3" y="5" width="18" height="16" rx="3"/>
-<path d="M7 3v4M17 3v4M3 10h18M9 10v11M15 10v11M3 15h18"/>
-</svg>
-Miesiąc
-</button>
-
-<button id="notesTab" onclick="setView('notes')">
+<button id="homeTab" onclick="setView('home')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Start</button>
+<button id="calendarTab" onclick="setView('week')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21"/></svg>Kalendarz</button><button id="notesTab" onclick="setView('notes')">
 <svg viewBox="0 0 24 24">
 <rect x="5" y="3" width="14" height="18" rx="3"/>
 <path d="M9 8h6M9 12h6M9 16h4"/>
@@ -712,15 +743,7 @@ Miesiąc
 Notatki
 </button>
 
-<button id="settingsTab" onclick="setView('settings')">
-<svg viewBox="0 0 24 24">
-<circle cx="12" cy="12" r="3"/>
-<path d="M10 3h4l1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/>
-</svg>
-Ustawienia
-</button>
-
-</nav>
+<button id="financeTab" onclick="setView('finance')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h16V8M21 12h-6v4h6"/></svg>Finanse</button><button id="trainingTab" onclick="setView('training')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 12h10M4 5h3v14H4zM17 5h3v14h-3zM1 9v6M23 9v6"/></svg>Trening</button></nav>
 
 <script>
 
@@ -754,7 +777,7 @@ try {
 }
 
 let selected = new Date();
-let view = "week";
+let view = "home";
 let editing = null;
 
 const $ = id => document.getElementById(id);
@@ -818,6 +841,8 @@ function save() {
 
 function setView(newView) {
     if(newView==='notes') {if(!dirty)draft=undefined;resume()}
+    if(view==='finance')$('balanceInput').value='';
+    if(newView==='home'||newView==='training')selected=new Date();
     view = newView;
     render();
     window.scrollTo(0,0);
@@ -993,6 +1018,7 @@ function renderCalendar() {
 }
 
 function openAdd() {
+    if(!["week","month"].includes(view))selected=new Date();
     editing = null;
 
     $("dialogTitle").textContent = "Nowe zadanie";
@@ -1051,7 +1077,7 @@ function saveTask() {
 
     selected = parseDate(key);
     editing = null;
-
+    if(!['week','month','notes'].includes(view)&&key!==dateKey(new Date()))view='week';
     $("taskDialog").close();
 
     save();
@@ -1237,7 +1263,12 @@ function renderAll() {
 }
 
 function render() {
-    ["week","month","notes","settings"].forEach(name=>{
+    $('brand').textContent=view==='home'?'BOSS HOME':'BOSS PLANNER';
+    for(const k of ['home','training','finance'])$(k+'Panel').hidden=view!==k;
+    $('calendarTab').classList.toggle('active',view==='week'||view==='month');
+    if(view==='home'||view==='finance')paintCash();
+    if(view==='home'||view==='training')paintStart();
+    ["week","month","notes","settings","home","training","finance"].forEach(name=>{
         $(name+"Tab").classList.toggle(
             "active",view===name
         );
@@ -1482,6 +1513,65 @@ function trashShop(){
  if(!commitBook({...book,notes:book.notes.map(n=>n.id===shopping.id?{...n,trash:true}:n)}))return alert('Błąd zapisu');
  $('shop').close();render()
 }
+
+const moneyKey='bossCash14',hideKey='bossHide14';
+function readValue(k){try{return localStorage.getItem(k)}catch{return null}}
+function writeValue(k,v){
+ try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}
+ catch{alert('Nie udało się zapisać ustawienia.');return false}
+}
+function toggleCash(){if(writeValue(hideKey,readValue(hideKey)==='0'?'1':'0'))paintCash()}
+function paintCash(){
+ const raw=readValue(moneyKey),hidden=readValue(hideKey)!=='0';
+ const label=hidden?'Pokaż saldo':'Ukryj saldo';
+ $('privacy').textContent=label+' na ekranie Start';
+ $('eyeBtn').setAttribute('aria-label',label);
+ $('slash').style.display=hidden?'':'none';
+ $('amountBtn').textContent=hidden?'•••••• zł':raw===null?'Podaj saldo':(Number(raw)/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'});
+ $('cashHint').textContent=raw===null?'Ustaw saldo':'Zmień saldo';
+ $('removeCash').hidden=raw===null
+}
+function saveCash(){
+ const v=$('balanceInput').value.trim().replace(/\s/g,'').replace(',','.');
+ if(!/^-?\d{1,10}(\.\d{1,2})?$/.test(v))return alert('Wpisz kwotę, np. 120,50.');
+ if(writeValue(moneyKey,String(Math.round(Number(v)*100))))setView('home')
+}
+function clearCash(){if(confirm('Usunąć zapisane saldo?')&&writeValue(moneyKey,null))setView('home')}
+function shopDates(){
+ const today=dateKey(new Date());
+ return book.notes.filter(n=>!n.trash&&n.items&&n.day&&(n.day===today||n.items.some(i=>!i.done))).sort((a,b)=>Number(b.day===today)-Number(a.day===today)||a.day.localeCompare(b.day))
+}
+function homeShopping(){
+ const root=$('listChoices');root.replaceChildren();
+ const lists=shopDates();
+ if(!lists.length){selected=new Date();return openShop()}
+ for(const n of lists)node(root,'button',n.title+' · '+n.day+' · '+shopSummary(n.items),'cancel',()=>{$('homeLists').close();openShop(n)});
+ node(root,'button','＋ Nowa lista','cancel blackButton',()=>{$('homeLists').close();selected=new Date();openShop()});
+ $('homeLists').showModal()
+}
+function paintStart(){
+ const now=new Date(),today=dateKey(now),date=fullDate(now);
+ $('homeDate').textContent=date[0].toUpperCase()+date.slice(1);
+ const training=[];
+ for(const key of Object.keys(tasks).sort())if(key>=today)tasks[key].forEach((t,i)=>{if(/^trening(?:\s|$|:|-)/i.test(t.text))training.push({key,t,i})});
+ if(view==='training'){
+  const root=$('workouts');root.replaceChildren();
+  for(const {key,t,i} of training){node(root,'p',fullDate(parseDate(key)),'subtitle');root.appendChild(taskRow(t,key,i))}
+  if(!training.length)node(root,'p','Brak zaplanowanych treningów.','empty');
+  return
+ }
+ const next=training.find(x=>!x.t.done);
+ $('gymText').textContent=next?(next.key===today?'Dziś':next.key.slice(5).split('-').reverse().join('.'))+' · '+(next.t.text.replace(/^trening[\s:–-]*/i,'')||'Trening'):'Zaplanuj trening';
+ const lists=shopDates(),first=lists[0],items=first?.items||[],done=items.filter(i=>i.done).length;
+ $('ratio').textContent=first?done+'/'+items.length:'+';
+ $('ring').style.background='conic-gradient(#111 '+(items.length?100*done/items.length:0)+'%,#ddd 0)';
+ $('listText').textContent=first?(first.day===today?'':first.day.slice(5).split('-').reverse().join('.')+' · ')+first.title:'Dodaj listę';
+ const root=$('homeRows');root.replaceChildren();
+ const entries=tasks[today]||[],notes=dayNotes(today).filter(n=>!n.items);
+ entries.forEach((t,i)=>root.appendChild(taskRow(t,today,i)));
+ notes.forEach(n=>node(root,'button','Notatka · '+(n.title||n.body).slice(0,55),'cancel',()=>editNote(n)));
+ if(!entries.length&&!notes.length)node(root,'button','＋ Dodaj zadanie','cancel',()=>openAdd())
+}
 let touchX = 0;
 let touchY = 0;
 
@@ -1500,7 +1590,7 @@ $("calendar").addEventListener("touchend",e=>{
 },{passive:true});
 
 render();
-
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home')paintStart()});
 </script>
 
 <script>function exportBackup() {
