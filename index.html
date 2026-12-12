@@ -493,7 +493,7 @@ Dzisiaj
 <section id="dayPanel" class="panel">
 
 <h2 id="selectedDate"></h2>
-<div id="taskCount" class="subtitle"></div>
+<div class="nbbar"><div id="taskCount" class="subtitle"></div><button class="shopBtn" onclick="openShop()" aria-label="Dodaj listę zakupów"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 13h11l3-9H6M12 3v8m-4-4h8"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Zakupy</button></div>
 
 <div id="tasks"></div>
 
@@ -534,7 +534,7 @@ Dzisiaj
 </style>
 <div id="book">
 <div id="writer">
-<div class="nbbar"><button onclick="browse()">‹ Moje notatki</button><button class="blackButton" onclick="optionsNote()">Zapisz</button></div>
+<div class="nbbar"><button onclick="browse()">‹ Moje notatki</button><button class="shopBtn" onclick="openShop()" aria-label="Dodaj listę zakupów"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 13h11l3-9H6M12 3v8m-4-4h8"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Zakupy</button><button class="blackButton" onclick="optionsNote()">Zapisz</button></div>
 <input id="nt" placeholder="Tytuł (opcjonalnie)" aria-label="Tytuł" maxlength="160">
 <textarea id="bodyNote" aria-label="Treść notatki" placeholder="Zacznij pisać…"></textarea>
 <div class="nbbar"><button onclick="clearText()">Odrzuć zmiany</button><button id="discard" onclick="trashNote()">Do kosza</button></div>
@@ -581,7 +581,7 @@ oninput="renderAll()">
 <h2>Kopie zapasowe i dane</h2>
 
 <button class="settingRow" onclick="exportBackup()">
-↓ <span>Eksportuj zadania i notatki</span> ›
+↓ <span>Eksportuj zadania, notatki i listy</span> ›
 </button>
 
 <button class="settingRow"
@@ -604,7 +604,7 @@ Zadania i notatki są zapisywane lokalnie na urządzeniu.
 
 <h2>Informacje</h2>
 
-<p>BOSS PLANNER v1.2</p>
+<p>BOSS PLANNER v1.3</p>
 
 <p id="offlineStatus" class="subtitle">
 Sprawdzanie modułu offline...
@@ -654,9 +654,37 @@ Anuluj
 
 </dialog>
 
-<footer>BOSS PLANNER • v1.2</footer>
+<footer>BOSS PLANNER • v1.3</footer>
 
 </main>
+<style>
+#writer>.nbbar:first-child{flex-wrap:wrap;gap:5px}
+#writer>.nbbar:first-child button,.nbbar .shopBtn{font-size:14px;padding:0 10px}
+.nbbar .shopBtn{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;border:1px solid #dedede;background:white}
+#shop{max-height:88dvh;overflow:auto;padding:18px}
+#shop h2{margin:0;font-size:23px}
+#shop input:not([type=checkbox]){min-width:0;width:100%;height:46px;padding:10px;border:1px solid #ddd;border-radius:12px;background:#fafafa;color:#111;box-sizing:border-box}
+#shop input[type=checkbox]{width:21px;height:21px;accent-color:#111;flex:none}
+#shop label{display:block;margin-top:12px}
+#shopTitle{margin-top:7px}
+#shopRows{max-height:32dvh;overflow:auto;margin:8px 0}
+#shopRows .nbbar{border-bottom:1px solid #eee;padding:3px 0}
+#shopRows input[type=text]{border:0;background:white}
+#shopRows input:checked+input{color:#777;text-decoration:line-through}
+#shopRows button{background:white;color:#666;font-size:20px}
+#shopProgress{color:#666;font-size:14px}
+#shopSave{flex:1;font-weight:700}
+#shop [hidden]{display:none}
+</style>
+<dialog id="shop" aria-labelledby="shopHeading">
+<div class="nbbar"><h2 id="shopHeading">Lista zakupów</h2><button aria-label="Zamknij" onclick="closeShop()">✕</button></div>
+<label>Nazwa listy<input id="shopTitle" placeholder="Zakupy" maxlength="100"></label>
+<label>Data w kalendarzu<input id="shopDay" type="date" required></label>
+<div class="nbbar"><input id="product" aria-label="Produkt" placeholder="Np. mleko 2 l" maxlength="180" enterkeyhint="done"><button class="blackButton" aria-label="Dodaj produkt" onclick="addProduct()">＋</button></div>
+<div id="shopRows"></div>
+<p id="shopProgress" role="status"></p>
+<div class="nbbar"><button id="shopTrash" onclick="trashShop()">Do kosza</button><button class="blackButton" id="shopSave" onclick="saveShop()">Zapisz listę</button></div>
+</dialog>
 
 <nav class="bottomNav">
 
@@ -1131,11 +1159,13 @@ function renderTasks() {
     list.innerHTML = "";
 
     const linked=dayNotes(key);
-    if(linked.length)$('taskCount').textContent+=' · Notatki: '+linked.length;
+    const shops=linked.filter(n=>n.items).length;
+    if(linked.length>shops)$('taskCount').textContent+=' · Notatki: '+(linked.length-shops);
+    if(shops)$('taskCount').textContent+=' · Zakupy: '+shops;
     for(const n of linked){
       const row=node(list,'button','', '',()=>editNote(n));
       row.style.cssText='display:block;width:100%;margin:12px 0;padding:14px;text-align:left;overflow-wrap:anywhere;border-left:5px solid '+colors[n.color];
-      node(row,'small','Notatka · '+statuses[n.color]+(n.folder?' · '+n.folder:''));
+      node(row,'small',n.items?shopSummary(n.items):'Notatka · '+statuses[n.color]+(n.folder?' · '+n.folder:''));
       node(row,'div',(n.title||n.body).slice(0,100)).style.marginTop='5px';
     }
     if(!entries.length&&!linked.length) {
@@ -1246,6 +1276,7 @@ let book={folders:['Projekty','Praca','Prywatne','Pomysły'],notes:[]}, folder=n
 function validBook(b){
  return b && Array.isArray(b.folders)&&b.folders.every(f=>typeof f==='string'&&f.trim())&&
  Array.isArray(b.notes)&&b.notes.every(n=>n&&['title','body','folder','color','id'].every(k=>typeof n[k]==='string')&&
+ (n.items===undefined||(Array.isArray(n.items)&&n.items.length&&n.items.every(i=>i&&typeof i.name==='string'&&i.name.trim()&&typeof i.done==='boolean')))&&
  (!n.folder||b.folders.includes(n.folder))&&(!n.day||(typeof n.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(n.day)))&&Object.hasOwn(colors,n.color)&&typeof n.pin==='boolean'&&typeof n.trash==='boolean'&&Number.isFinite(n.time))&&new Set(b.notes.map(n=>n.id)).size===b.notes.length
 }
 try{
@@ -1283,7 +1314,7 @@ function drawBook(){
  else node(r,'i').style.cssText='height:37px;width:5px;flex:none;border-radius:6px;background:'+colors[n.color];
  const block=node(r,'div');block.style.minWidth='0';
  node(block,'b',n.title||n.body.slice(0,70));
- node(block,'small',statuses[n.color]+(n.day?' · '+n.day:'')+' · '+(bin?'Przywróć ↩':pin?n.body||n.folder||'Bez folderu':(n.folder||'Bez folderu')+' · '+new Date(n.time).toLocaleDateString('pl-PL')))
+ node(block,'small',(n.items?shopSummary(n.items):statuses[n.color])+(n.day?' · '+n.day:'')+' · '+(bin?'Przywróć ↩':pin?n.body||n.folder||'Bez folderu':(n.folder||'Bez folderu')+' · '+new Date(n.time).toLocaleDateString('pl-PL')))
  }
  if(bin||folder!==null){
  const bar=node(root,'div','','nbbar');node(bar,'button','‹ Wszystkie','',()=>place());
@@ -1350,6 +1381,7 @@ function clearText(){
  loadText(book.notes.find(n=>n.id===draft.id));keepText()
 }
 function editNote(n){
+ if(n?.items)return openShop(n);
  if(locked)return;
  const same=n&&draft?.id===n.id;
  if(!same&&dirty&&!confirm('Odrzucić bieżący szkic i otworzyć inną notatkę?'))return;
@@ -1377,11 +1409,79 @@ function trashNote(){
  loadText();keepText();browse()
 }
 function restore(n){
- if(confirm('Przywrócić notatkę?')){
+ if(confirm('Przywrócić wpis?')){
  if(!commitBook({...book,notes:book.notes.map(x=>x.id===n.id?{...x,trash:false}:x)}))return alert('Błąd zapisu');
  place()
  }}
 
+
+let shopping,products,shopDirty;
+function shopSummary(items){
+ const count=items.filter(i=>i.done).length;
+ return 'Zakupy · '+count+'/'+items.length+(count===items.length?' · Gotowe':'')
+}
+function openShop(n){
+ if(locked)return alert('Błąd odczytu notatek. Zapis jest zablokowany.');
+ shopping=n||{id:crypto.randomUUID(),title:'',day:dateKey(selected),folder:'',pin:false,trash:false};
+ products=(n?.items||[]).map(i=>({...i}));
+ shopDirty=false;
+ $('shopTitle').value=shopping.title;
+ $('shopDay').value=shopping.day;
+ $('product').value='';
+ $('shopTrash').hidden=!n;
+ drawProducts();$('shop').showModal();
+ if(!n)$('product').focus();else $('shopSave').focus()
+}
+function drawProducts(){
+ const root=$('shopRows');root.replaceChildren();
+ products.forEach((item,index)=>{
+ const row=node(root,'div','','nbbar');
+ const tick=node(row,'input');tick.type='checkbox';tick.checked=item.done;
+ tick.setAttribute('aria-label','Kupiono: '+item.name);
+ const field=node(row,'input');field.type='text';field.value=item.name;field.maxLength=180;field.setAttribute('aria-label','Produkt '+(index+1));
+ field.oninput=()=>{item.name=field.value;shopDirty=true;tick.setAttribute('aria-label','Kupiono: '+item.name)};
+ tick.onchange=()=>{
+ item.done=tick.checked;
+ if(shopping.items&&!shopDirty&&!$('product').value.trim()){
+ if(!persistShop()){item.done=!item.done;tick.checked=item.done;return}
+ $('shopProgress').textContent=shopSummary(products)+' · Zapisano';
+ }else{shopDirty=true;$('shopProgress').textContent=shopSummary(products)}
+ };
+ const del=node(row,'button','×','',()=>{products.splice(index,1);shopDirty=true;drawProducts()});
+ del.setAttribute('aria-label','Usuń produkt '+(index+1))
+ });
+ $('shopProgress').textContent=products.length?shopSummary(products):'Dodaj produkt przyciskiem + lub klawiszem Enter.'
+}
+function addProduct(focus=true){
+ const name=$('product').value.trim();
+ if(name){products.push({name,done:false});shopDirty=true;$('product').value='';drawProducts();$('shopRows').scrollTop=$('shopRows').scrollHeight}
+ if(focus)$('product').focus()
+}
+$('product').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addProduct()}};
+$('shopDay').oninput=$('shopTitle').oninput=()=>{shopDirty=true};
+$('shop').oncancel=e=>{e.preventDefault();closeShop()};
+function closeShop(){
+ if((shopDirty||$('product').value.trim())&&!confirm('Odrzucić niezapisane zmiany na liście?'))return;
+ $('shop').close()
+}
+function persistShop(){
+ const items=products.map(i=>({...i,name:i.name.trim()})),day=$('shopDay').value;
+ if(!items.length||items.some(i=>!i.name)){alert('Dodaj produkt lub usuń pusty wiersz.');return false}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){alert('Wybierz datę zakupów.');return false}
+ const n={...shopping,items,day,title:$('shopTitle').value.trim()||'Lista zakupów',body:items.map(i=>i.name).join('\n'),time:Date.now(),color:items.every(i=>i.done)?'green':'blue'};
+ if(!commitBook({...book,notes:[n,...book.notes.filter(x=>x.id!==n.id)]})){alert('Nie udało się zapisać listy.');return false}
+ shopping=n;shopDirty=false;render();return true
+}
+function saveShop(){
+ addProduct(false);
+ if(!persistShop())return;
+ $('shop').close();selected=parseDate(shopping.day);setView(view==='month'?'month':'week')
+}
+function trashShop(){
+ if(!confirm('Przenieść listę zakupów do kosza?'))return;
+ if(!commitBook({...book,notes:book.notes.map(n=>n.id===shopping.id?{...n,trash:true}:n)}))return alert('Błąd zapisu');
+ $('shop').close();render()
+}
 let touchX = 0;
 let touchY = 0;
 
