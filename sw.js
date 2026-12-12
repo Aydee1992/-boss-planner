@@ -1,10 +1,13 @@
-const CACHE_NAME = "boss-planner-v10";
+const CACHE_NAME = "boss-planner-v11";
 
 const FILES = [
     "./",
     "./index.html",
     "./manifest.json",
-    "./backup.js"
+    "./backup.js",
+    "./icon-180.png",
+    "./icon-192.png",
+    "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
