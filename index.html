@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101010">
 <title>BOSS PLANNER</title>
+    <link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOSS PLANNER">
 
 <style>
 * {
@@ -346,7 +349,38 @@ dialog::backdrop {
     </button>
 </dialog>
 
-<footer>BOSS PLANNER • v0.2</footer>
+<div class="panel">
+    <h2>Kopie zapasowe</h2>
+
+    <button class="add" onclick="exportBackup()">
+        ↓ Eksportuj notatki
+    </button>
+
+    <button class="cancel"
+        onclick="document.getElementById('backupFile').click()">
+        ↑ Importuj notatki
+    </button>
+
+    <input
+        type="file"
+        id="backupFile"
+        accept=".json,application/json"
+        class="hidden"
+        onchange="importBackup(this.files[0]); this.value='';"
+    >
+
+    <p style="color:#999;font-size:12px">
+        Twoje notatki są przechowywane lokalnie
+        na urządzeniu.
+    </p>
+
+    <p id="offlineStatus"
+       style="color:#d4b477;font-size:13px">
+        Sprawdzanie trybu offline...
+    </p>
+</div>
+
+<footer>BOSS PLANNER • v0.3</footer>
 
 <nav class="bottomNav">
     <button id="weekTab" onclick="setView('week')">
@@ -840,6 +874,32 @@ function render() {
 
 render();
 
+</script>
+
+<script src="./backup.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+            document.getElementById(
+                "offlineStatus"
+            ).textContent =
+                "✓ Moduł offline aktywny";
+        })
+        .catch(() => {
+            document.getElementById(
+                "offlineStatus"
+            ).textContent =
+                "Nie udało się aktywować trybu offline";
+        });
+} else {
+    document.getElementById(
+        "offlineStatus"
+    ).textContent =
+        "Przeglądarka nie obsługuje trybu offline";
+}
 </script>
 
 </body>
