@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "BOSS PLANNER",
+  "short_name": "BOSS PLANNER",
+  "description": "Twój osobisty kalendarz i planer",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#101010"
+}
