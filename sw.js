@@ -1,10 +1,9 @@
-const CACHE_NAME = "boss-planner-v11";
+const CACHE_NAME = "boss-planner-v12";
 
 const FILES = [
     "./",
     "./index.html",
     "./manifest.json",
-    "./backup.js",
     "./icon-180.png",
     "./icon-192.png",
     "./icon-512.png"

@@ -449,7 +449,7 @@ aria-label="Dzisiaj">
 <h1>BOSS PLANNER</h1>
 
 <button class="iconButton blackButton"
-onclick="openAdd()" aria-label="Dodaj zadanie">
+onclick="view==='notes'&&!$('book').hidden?editNote():openAdd()" aria-label="Dodaj zadanie">
 <svg viewBox="0 0 24 24">
 <path d="M12 5v14M5 12h14"/>
 </svg>
@@ -505,10 +505,40 @@ Dzisiaj
 
 <section id="allPanel" class="hidden">
 
-<h2>Nadchodzące zadania</h2>
+<style>
+.nbbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nbbar button{padding:0 14px}
+#nb h2{margin:21px 0 12px;font-size:21px}
+#nb .row{display:flex;align-items:center;gap:13px;width:100%;padding:13px 4px;background:white;border-bottom:1px solid #eee;border-radius:0;text-align:left}
+#nb b,#nb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nb small{color:#626262;margin-top:5px;font-size:13px}
+#nb .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#nb .card{text-align:left;padding:15px;min-width:0;background:linear-gradient(130deg,#fafafa,#eee);border:1px solid #eee;border-radius:18px}
+#nb .card svg{margin-bottom:14px}
+#nt{width:100%;font-size:23px;font-weight:bold;border:0;padding:14px 0}
+#bodyNote{resize:vertical;height:23vh;background:white;line-height:1.55}
+#nbedit{max-height:90dvh}
+#nbedit button{padding:0 12px}
+#nbedit [hidden]{display:none}
+</style>
+<div id="book">
+<div class="nbbar"><strong style="font-size:32px;letter-spacing:-1px">Notatki</strong><button onclick="switchBook(true)">Zadania ›</button></div>
+<input type="search" id="queryNote" placeholder="Szukaj w notatkach…" oninput="drawBook()">
+<div id="nb"></div>
+<dialog id="nbedit">
+<div class="nbbar"><label><input id="pinned" type="checkbox"> Przypnij</label><button class="blackButton" onclick="finishNote()">Gotowe</button></div>
+<input id="nt" placeholder="Tytuł" maxlength="160">
+<textarea id="bodyNote" placeholder="Zacznij pisać…"></textarea>
+<label>Folder<select id="nf"></select></label>
+<label>Oznaczenie<select id="nc"><option value="blue">🔵 Zwykła</option><option value="orange">🟠 Ważna</option><option value="red">🔴 Pilna</option><option value="green">🟢 Gotowe</option></select></label>
+<div class="nbbar"><small id="savedNote" role="status"></small><button id="discard" onclick="trashNote()">Do kosza</button></div>
+</dialog>
+</div>
+<div id="oldList" hidden><button class="cancel" onclick="switchBook(false)">‹ Wróć do notatek</button>
+<h2>Zadania</h2>
 
 <input type="search" id="search"
-placeholder="Szukaj notatek..."
+placeholder="Szukaj zadań..."
 oninput="renderAll()">
 
 <select id="filter" onchange="renderAll()">
@@ -518,7 +548,7 @@ oninput="renderAll()">
 <option value="done">Wykonane</option>
 </select>
 
-<div id="allTasks"></div>
+<div id="allTasks"></div></div>
 
 </section>
 
@@ -531,12 +561,12 @@ oninput="renderAll()">
 <h2>Kopie zapasowe i dane</h2>
 
 <button class="settingRow" onclick="exportBackup()">
-↓ <span>Eksportuj notatki</span> ›
+↓ <span>Eksportuj zadania i notatki</span> ›
 </button>
 
 <button class="settingRow"
 onclick="document.getElementById('backupFile').click()">
-↑ <span>Importuj notatki</span> ›
+↑ <span>Importuj kopię</span> ›
 </button>
 
 <input type="file" id="backupFile"
@@ -545,7 +575,7 @@ class="hidden"
 onchange="importBackup(this.files[0]); this.value='';">
 
 <p class="subtitle">
-Twoje notatki są zapisywane lokalnie na urządzeniu.
+Zadania i notatki są zapisywane lokalnie na urządzeniu.
 </p>
 
 </div>
@@ -554,7 +584,7 @@ Twoje notatki są zapisywane lokalnie na urządzeniu.
 
 <h2>Informacje</h2>
 
-<p>BOSS PLANNER v1.0</p>
+<p>BOSS PLANNER v1.1</p>
 
 <p id="offlineStatus" class="subtitle">
 Sprawdzanie modułu offline...
@@ -604,7 +634,7 @@ Anuluj
 
 </dialog>
 
-<footer>BOSS PLANNER • v1.0</footer>
+<footer>BOSS PLANNER • v1.1</footer>
 
 </main>
 
@@ -1177,8 +1207,114 @@ function render() {
         renderTasks();
     }
 
-    if(view==="notes") renderAll();
+    document.querySelector('.header .blackButton').ariaLabel=view==='notes'?'Dodaj':'Dodaj zadanie';
+    if(view==="notes") {renderAll();drawBook()}
 }
+
+const bookKey='bossPlannerNotes';
+let book={folders:['Projekty','Praca','Prywatne','Pomysły'],notes:[]}, folder=null, draft, bin=false, locked=false;
+function validBook(b){
+ return b && Array.isArray(b.folders)&&b.folders.every(f=>typeof f==='string'&&f.trim())&&
+ Array.isArray(b.notes)&&b.notes.every(n=>n&&['title','body','folder','color','id'].every(k=>typeof n[k]==='string')&&
+ (!n.folder||b.folders.includes(n.folder))&&Object.hasOwn(colors,n.color)&&typeof n.pin==='boolean'&&typeof n.trash==='boolean'&&Number.isFinite(n.time))&&new Set(b.notes.map(n=>n.id)).size===b.notes.length
+}
+try{
+ const raw=localStorage.getItem(bookKey);
+ if(raw!==null){const b=JSON.parse(raw);if(!validBook(b))throw Error();book=b}
+}catch{locked=true}
+function commitBook(b){
+ try{if(locked)throw Error();localStorage.setItem(bookKey,JSON.stringify(b));book=b;return true}
+ catch{return false}
+}
+function switchBook(old){
+ $('book').hidden=old;$('oldList').hidden=!old;
+ renderAll();drawBook()
+}
+function place(f=null,t=false){folder=f;bin=t;$('queryNote').value='';drawBook()}
+function node(parent,tag,txt='',cls='',click){
+ const e=document.createElement(tag);e.className=cls;e.textContent=txt;
+ if(click)e.onclick=click;parent.append(e);return e
+}
+function symbol(el,path){
+ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ s.setAttribute('viewBox','0 0 24 24');
+ const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',path);s.append(p);el.append(s)
+}
+function drawBook(){
+ const root=$('nb');root.replaceChildren();
+ if(locked){root.textContent='Błąd odczytu. Zapis zablokowany, aby chronić dane.';return}
+ const q=$('queryNote').value.trim().toLowerCase();
+ const all=book.notes.filter(n=>n.trash===bin);
+ const list=all.filter(n=>(folder===null||n.folder===folder)&&[n.title,n.body,n.folder].some(v=>v.toLowerCase().includes(q))).sort((a,b)=>b.time-a.time);
+ const home=folder===null&&!bin&&!q;
+ function item(parent,n,pin=false){
+ const r=node(parent,'button','',pin?'card':'row',()=>bin?restore(n):editNote(n));
+ if(pin)symbol(r,'M4 20l6-6 M5 10l9 9 1-5 5-5 2-1-6-6-1 2-5 5z');
+ else node(r,'i').style.cssText='height:37px;width:5px;flex:none;border-radius:6px;background:'+colors[n.color];
+ const block=node(r,'div');block.style.minWidth='0';
+ node(block,'b',n.title||n.body.slice(0,70));
+ node(block,'small',bin?'Przywróć ↩':pin?n.body||n.folder||'Bez folderu':(n.folder||'Bez folderu')+' · '+new Date(n.time).toLocaleDateString('pl-PL'))
+ }
+ if(bin||folder!==null){
+ const bar=node(root,'div','','nbbar');node(bar,'button','‹ Wszystkie','',()=>place());
+ if(folder)node(bar,'button','Zmień nazwę','',()=>folderEdit(folder))
+ }
+ if(home){
+ const pins=list.filter(n=>n.pin);
+ if(pins.length){node(root,'h2','Przypięte');const cards=node(root,'div','','cards');pins.forEach(n=>item(cards,n,true))}
+ const bar=node(root,'div','','nbbar');node(bar,'h2','Foldery');node(bar,'button','＋ Folder','',()=>folderEdit());
+ for(const f of [...book.folders,'']){
+ const count=all.filter(n=>n.folder===f).length;if(!f&&!count)continue;
+ const r=node(root,'button','','row',()=>place(f));
+ symbol(r,'M2 7Q2 5 4 5H9L12 8H20Q22 8 22 10V18Q22 20 20 20H4Q2 20 2 18Z');
+ node(r,'b',f||'Bez folderu');node(r,'span',count+'  ›').style.cssText='margin-left:auto;color:#666;white-space:nowrap'
+ }
+ }
+ const visible=list.filter(n=>!home||!n.pin);
+ if(visible.length||!list.length)node(root,'h2',q?'Wyniki':bin?'Kosz':home?'Ostatnie':folder||'Bez folderu').style.overflowWrap='anywhere';
+ visible.forEach(n=>item(root,n));
+ if(!list.length)node(root,'p',q?'Brak wyników.':bin?'Kosz jest pusty.':'Dotknij + u góry, aby dodać notatkę.','subtitle');
+ if(home)node(root,'button','Kosz · '+book.notes.filter(n=>n.trash).length,'cancel',()=>place(null,true))
+}
+function folderEdit(old){
+ const f=prompt('Nazwa folderu',old||'')?.trim();if(!f||f===old)return;
+ if([...book.folders,'Bez folderu'].some(x=>x.toLowerCase()===f.toLowerCase()))return alert('Ta nazwa jest już zajęta.');
+ if(!commitBook({folders:old?book.folders.map(x=>x===old?f:x):[...book.folders,f],notes:book.notes.map(n=>n.folder===old?{...n,folder:f}:n)}))return alert('Błąd zapisu');
+ place(f)
+}
+function editNote(n){
+ if(locked)return;
+ if(bin)place();
+ draft=n?{...n}:{id:crypto.randomUUID(),title:'',body:'',folder:folder||'',color:'blue',pin:false,trash:false};
+ $('nt').value=draft.title;$('bodyNote').value=draft.body;$('nc').value=draft.color;$('pinned').checked=draft.pin;
+ $('nf').replaceChildren(new Option('Bez folderu',''),...book.folders.map(f=>new Option(f,f)));
+ $('nf').value=draft.folder;$('savedNote').textContent='';$('discard').hidden=!n;
+ $('nbedit').showModal();$('nt').focus()
+}
+function storeNote(){
+ const n={...draft,title:$('nt').value,body:$('bodyNote').value,folder:$('nf').value,color:$('nc').value,pin:$('pinned').checked};
+ if(!n.title.trim()&&!n.body.trim()){
+ $('savedNote').textContent=draft.time?'Uzupełnij lub przenieś do kosza':'';
+ return !draft.time
+ }
+ if(JSON.stringify(n)===JSON.stringify(draft))return true;
+ n.time=Date.now();
+ if(!commitBook({...book,notes:[n,...book.notes.filter(x=>x.id!==n.id)]})){
+ $('savedNote').textContent='Błąd zapisu. Skopiuj tekst.';return false}
+ draft=n;$('savedNote').textContent='Zapisano ✓';$('discard').hidden=false;return true
+}
+for(const k of ['nt','bodyNote','nf','nc','pinned'])$(k).oninput=storeNote;
+$('nbedit').oncancel=e=>{e.preventDefault();finishNote()};
+function finishNote(){if(storeNote()){$('nbedit').close();drawBook()}}
+function trashNote(){
+ if(!commitBook({...book,notes:book.notes.map(n=>n.id===draft.id?{...n,trash:true}:n)}))return alert('Błąd zapisu');
+ $('nbedit').close();drawBook()
+}
+function restore(n){
+ if(confirm('Przywrócić notatkę?')){
+ if(!commitBook({...book,notes:book.notes.map(x=>x.id===n.id?{...x,trash:false}:x)}))return alert('Błąd zapisu');
+ place()
+ }}
 
 let touchX = 0;
 let touchY = 0;
@@ -1201,7 +1337,123 @@ render();
 
 </script>
 
-<script src="./backup.js"></script>
+<script>function exportBackup() {
+    const backup = {
+        application: "BOSS PLANNER",
+        version: 2, notebook:book,
+        exportedAt: new Date().toISOString(),
+        tasks: tasks
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+        "BOSS-PLANNER-" +
+        dateKey(new Date()) +
+        ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 30000);
+}
+
+function importBackup(file) {
+    if (!file) return;
+
+    if (file.size > 30000000) {
+        alert("Plik jest zbyt duży.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        try {
+            const backup = JSON.parse(reader.result);
+
+            if (
+                backup.application !== "BOSS PLANNER" ||
+                ![1,2].includes(backup.version) || (backup.version===2&&!validBook(backup.notebook)) ||
+                !backup.tasks ||
+                typeof backup.tasks !== "object" ||
+                Array.isArray(backup.tasks)
+            ) {
+                throw new Error("Nieprawidłowy plik");
+            }
+
+            const validated = {};
+
+            for (const [key, entries] of Object.entries(backup.tasks)) {
+                if (
+                    !/^\d{4}-\d{2}-\d{2}$/.test(key) ||
+                    dateKey(parseDate(key)) !== key ||
+                    !Array.isArray(entries)
+                ) {
+                    throw new Error("Nieprawidłowa data");
+                }
+
+                validated[key] = entries.map(task => {
+                    if (
+                        !task ||
+                        typeof task.text !== "string" ||
+                        !["blue", "orange", "red"].includes(task.priority) ||
+                        typeof task.done !== "boolean"
+                    ) {
+                        throw new Error("Nieprawidłowa notatka");
+                    }
+
+                    return {
+                        text: task.text,
+                        priority: task.priority,
+                        done: task.done
+                    };
+                });
+            }
+
+            if (!confirm(
+                backup.version===1?"Zastąpić zadania? Notatnik pozostanie bez zmian.":"Zastąpić wszystkie zadania, foldery i notatki kopią?"
+            )) return;
+
+            const previous=localStorage.getItem("bossPlannerTasks");
+            localStorage.setItem(
+                "bossPlannerTasks",
+                JSON.stringify(validated)
+            );
+
+            if(backup.version===2&&!commitBook(backup.notebook)){
+                if(previous===null)localStorage.removeItem("bossPlannerTasks");
+                else localStorage.setItem("bossPlannerTasks",previous);
+                throw Error()
+            }
+            place();
+            tasks = validated;
+            render();
+
+            alert("Kopia zapasowa została przywrócona.");
+
+        } catch {
+            alert("Nie udało się przywrócić kopii zapasowej.");
+        }
+    };
+
+    reader.onerror = () => {
+        alert("Nie udało się odczytać pliku.");
+    };
+
+    reader.readAsText(file);
+}
+</script>
 
 <script>
 if("serviceWorker" in navigator) {
