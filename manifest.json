@@ -2,12 +2,12 @@
   "id": "./",
   "name": "BOSS PLANNER",
   "short_name": "BOSS PLANNER",
-  "description": "Twój osobisty kalendarz i planer",
+  "description": "Minimalistyczny kalendarz osobisty",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101010",
-  "theme_color": "#101010"
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
 }
