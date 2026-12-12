@@ -3,102 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#101010">
-<title>BOSS PLANNER</title>
-    <link rel="manifest" href="./manifest.json">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BOSS PLANNER">
+<link rel="manifest" href="./manifest.json">
+
+<title>BOSS PLANNER</title>
 
 <style>
-* {
-    box-sizing: border-box;
+:root {
+    color-scheme: light;
+    --black: #111111;
+    --white: #ffffff;
+    --gray: #777777;
+    --light: #f5f5f5;
+    --border: #e5e5e5;
 }
 
-:root {
-    color-scheme: dark;
-    --gold: #d4b477;
-    --background: #101010;
-    --panel: #191919;
-    --border: #363636;
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
     margin: 0;
-    padding: 18px 14px 110px;
-    background: var(--background);
-    color: white;
+    background: var(--white);
+    color: var(--black);
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: calc(12px + env(safe-area-inset-top)) 16px
+        calc(100px + env(safe-area-inset-bottom));
 }
 
-h1 {
-    text-align: center;
-    color: var(--gold);
-    font-family: Georgia, serif;
-    font-size: 28px;
-    letter-spacing: 2px;
-    margin: 25px 0;
+main {
+    max-width: 650px;
+    margin: auto;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+    font-size: 16px;
 }
 
 button {
-    background: #222;
-    border: 1px solid var(--border);
-    color: var(--gold);
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    background: var(--light);
+    color: var(--black);
     min-height: 44px;
+    border-radius: 12px;
+}
+
+button:active {
+    opacity: 0.65;
+}
+
+svg {
+    width: 23px;
+    height: 23px;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    vertical-align: middle;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 12px 0 25px;
+}
+
+.header h1 {
+    font-size: clamp(17px, 5vw, 24px);
+    letter-spacing: 1.4px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.iconButton {
+    width: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+}
+
+.blackButton {
+    background: var(--black);
+    color: white;
 }
 
 .navigation {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 10px;
+    margin-bottom: 18px;
 }
 
 #calendarTitle {
+    font-size: 17px;
     text-align: center;
-    font-weight: bold;
+    font-weight: 700;
 }
 
 #weekNumber {
-    text-align: center;
     font-size: 12px;
-    color: #999;
+    text-align: center;
+    color: var(--gray);
     margin-top: 5px;
-}
-
-.todayButton {
-    display: block;
-    margin: 0 auto 18px;
 }
 
 .calendar {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    touch-action: pan-y;
 }
 
 .day {
-    background: #1d1d1d;
-    border: 1px solid #363636;
-    border-radius: 10px;
-    text-align: center;
-    padding: 12px 0;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    padding: 11px 0;
     min-width: 0;
-    color: white;
+    border-radius: 12px;
 }
 
 .day.selected {
-    background: #393020;
-    border-color: var(--gold);
-    color: var(--gold);
+    background: var(--black);
+    color: white;
+    border-color: var(--black);
 }
 
-.day.today {
-    box-shadow: inset 0 0 0 1px var(--gold);
+.day.today:not(.selected) {
+    border-color: var(--black);
 }
 
 .day.otherMonth {
@@ -107,19 +148,13 @@ button {
 
 .day-name {
     font-size: 11px;
+    font-weight: 500;
 }
 
 .day-number {
-    font-size: 22px;
-    margin: 6px 0;
-}
-
-.month .day-number {
-    font-size: 17px;
-}
-
-.month .day {
-    padding: 8px 0;
+    font-size: 23px;
+    font-weight: 600;
+    margin: 7px 0;
 }
 
 .dots {
@@ -133,88 +168,143 @@ button {
     width: 6px;
     height: 6px;
     border-radius: 50%;
+    flex-shrink: 0;
 }
 
 .weekday {
     text-align: center;
-    color: #999;
+    color: var(--gray);
     font-size: 12px;
-    padding-bottom: 8px;
+    padding: 8px 0;
+}
+
+.month {
+    gap: 2px;
+}
+
+.month .day {
+    border-radius: 7px;
+    min-height: 53px;
+    padding: 6px 0;
+    background: white;
+}
+
+.month .day.selected {
+    background: var(--black);
+}
+
+.month .day-number {
+    font-size: 17px;
 }
 
 .panel {
-    margin-top: 24px;
-    background: var(--panel);
-    border: 1px solid #454039;
+    border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 15px;
+    padding: 16px;
+    margin-top: 24px;
+    background: white;
 }
 
 h2 {
-    color: var(--gold);
-    font-size: 18px;
-    margin-top: 5px;
+    font-size: 20px;
+    margin: 0 0 7px;
+    font-weight: 750;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 15px;
 }
 
 .task {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: #252525;
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 10px;
-    border-left: 4px solid;
+    gap: 10px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
 }
 
-.task input {
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    accent-color: var(--gold);
+.task:last-child {
+    border-bottom: none;
 }
 
 .taskContent {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 15px;
+    font-weight: 500;
 }
 
-.taskDate {
-    font-size: 12px;
-    color: #aaa;
-    margin-top: 5px;
+.task input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid #999;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    margin: 0;
+}
+
+.task input:checked {
+    background: var(--black);
+    border-color: var(--black);
+}
+
+.task input:checked::after {
+    content: "✓";
+    color: white;
+    font-size: 16px;
+    position: absolute;
+    top: 1px;
+    left: 4px;
 }
 
 .done {
     text-decoration: line-through;
-    opacity: 0.5;
+    color: #999;
+}
+
+.priorityLabel {
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 5px 7px;
+    white-space: nowrap;
 }
 
 .smallButton {
-    padding: 8px;
     background: transparent;
-    border: none;
-    color: #aaa;
+    color: #777;
+    padding: 0;
+    width: 32px;
+    flex-shrink: 0;
 }
 
-textarea, select, input[type="date"] {
-    width: 100%;
-    background: #222;
-    color: white;
-    border: 1px solid #444;
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 16px;
-    margin-top: 12px;
+.smallButton svg {
+    width: 19px;
+    height: 19px;
 }
 
 .add {
     width: 100%;
-    margin-top: 12px;
-    background: var(--gold);
-    color: #111;
-    font-weight: bold;
+    background: var(--black);
+    color: white;
+    font-weight: 650;
+    padding: 14px;
+    margin-top: 18px;
+    border-radius: 13px;
+}
+
+.empty {
+    color: var(--gray);
+    text-align: center;
+    padding: 28px 5px;
+    font-size: 14px;
 }
 
 .bottomNav {
@@ -223,34 +313,30 @@ textarea, select, input[type="date"] {
     left: 0;
     right: 0;
     display: flex;
-    background: #191919;
-    border-top: 1px solid #454039;
-    padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,0.97);
+    border-top: 1px solid var(--border);
+    padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+    z-index: 20;
 }
 
 .bottomNav button {
-    flex: 1;
-    border: none;
     background: transparent;
-    color: #888;
-    font-size: 13px;
+    color: #777;
+    flex: 1;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 8px 3px;
 }
 
 .bottomNav button.active {
-    color: var(--gold);
+    color: var(--black);
+    font-weight: 750;
+    background: #f0f0f0;
 }
 
-.navIcon {
+.bottomNav svg {
     display: block;
-    font-size: 24px;
-    margin-bottom: 5px;
-}
-
-footer {
-    color: #777;
-    font-size: 12px;
-    text-align: center;
-    margin-top: 25px;
+    margin: 0 auto 5px;
 }
 
 .hidden {
@@ -260,152 +346,317 @@ footer {
 dialog {
     width: calc(100% - 32px);
     max-width: 450px;
-    background: #191919;
-    border: 1px solid var(--gold);
-    color: white;
-    border-radius: 20px;
-    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    background: white;
+    color: var(--black);
 }
 
 dialog::backdrop {
-    background: rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.35);
+}
+
+textarea, select, input[type="date"],
+input[type="search"] {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--light);
+    color: var(--black);
+    margin: 8px 0 15px;
+    min-height: 46px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .cancel {
     width: 100%;
     margin-top: 10px;
 }
+
+.group {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+.groupTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--light);
+    font-weight: 650;
+    padding: 13px;
+    font-size: 14px;
+}
+
+.groupTasks {
+    padding: 0 12px;
+}
+
+.settingRow {
+    width: 100%;
+    border-radius: 0;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.settingRow span {
+    flex: 1;
+}
+
+footer {
+    color: #aaa;
+    text-align: center;
+    font-size: 11px;
+    margin: 25px 0;
+}
+
+.todayButton {
+    font-size: 13px;
+    display: block;
+    margin: 12px auto;
+    padding: 0 18px;
+}
 </style>
 </head>
 
 <body>
+<main>
+
+<header class="header">
+
+<button class="iconButton" onclick="goToday()"
+aria-label="Dzisiaj">
+<svg viewBox="0 0 24 24">
+<rect x="3" y="5" width="18" height="16" rx="3"/>
+<path d="M7 3v4M17 3v4M3 10h18"/>
+</svg>
+</button>
 
 <h1>BOSS PLANNER</h1>
+
+<button class="iconButton blackButton"
+onclick="openAdd()" aria-label="Dodaj zadanie">
+<svg viewBox="0 0 24 24">
+<path d="M12 5v14M5 12h14"/>
+</svg>
+</button>
+
+</header>
 
 <section id="calendarSection">
 
 <div class="navigation">
-    <button onclick="navigate(-1)">❮</button>
-    <div>
-        <div id="calendarTitle"></div>
-        <div id="weekNumber"></div>
-    </div>
-    <button onclick="navigate(1)">❯</button>
+
+<button class="iconButton" onclick="navigate(-1)"
+aria-label="Poprzedni okres">
+<svg viewBox="0 0 24 24">
+<path d="m15 6-6 6 6 6"/>
+</svg>
+</button>
+
+<div>
+<div id="calendarTitle"></div>
+<div id="weekNumber"></div>
 </div>
 
-<button class="todayButton" onclick="goToday()">
-    Dzisiaj
+<button class="iconButton" onclick="navigate(1)"
+aria-label="Następny okres">
+<svg viewBox="0 0 24 24">
+<path d="m9 6 6 6-6 6"/>
+</svg>
 </button>
+
+</div>
 
 <div id="calendar" class="calendar"></div>
 
+<button class="todayButton" onclick="goToday()">
+Dzisiaj
+</button>
+
 </section>
 
-<div class="panel" id="dayPanel">
-    <h2 id="selectedDate"></h2>
+<section id="dayPanel" class="panel">
 
-    <div id="tasks"></div>
+<h2 id="selectedDate"></h2>
+<div id="taskCount" class="subtitle"></div>
 
-    <textarea id="note" rows="3"
-        placeholder="Wpisz nową notatkę..."></textarea>
+<div id="tasks"></div>
 
-    <select id="priority">
-        <option value="blue">🔵 Zwykłe</option>
-        <option value="orange">🟠 Ważne</option>
-        <option value="red">🔴 Pilne</option>
-    </select>
+<button class="add" onclick="openAdd()">
++ Dodaj zadanie
+</button>
 
-    <button class="add" onclick="addTask()">
-        + Dodaj notatkę
-    </button>
-</div>
+</section>
 
-<div id="allPanel" class="panel hidden">
-    <h2>Nadchodzące zadania</h2>
-    <div id="allTasks"></div>
-</div>
+<section id="allPanel" class="hidden">
 
-<dialog id="editDialog">
-    <h2>Edytuj notatkę</h2>
+<h2>Nadchodzące zadania</h2>
 
-    <textarea id="editText" rows="4"></textarea>
+<input type="search" id="search"
+placeholder="Szukaj notatek..."
+oninput="renderAll()">
 
-    <select id="editPriority">
-        <option value="blue">🔵 Zwykłe</option>
-        <option value="orange">🟠 Ważne</option>
-        <option value="red">🔴 Pilne</option>
-    </select>
+<select id="filter" onchange="renderAll()">
+<option value="upcoming">Nadchodzące</option>
+<option value="all">Wszystkie zadania</option>
+<option value="pending">Niewykonane</option>
+<option value="done">Wykonane</option>
+</select>
 
-    <p>Data zadania:</p>
-    <input type="date" id="editDate">
+<div id="allTasks"></div>
 
-    <button class="add" onclick="saveEdit()">
-        Zapisz zmiany
-    </button>
+</section>
 
-    <button class="cancel"
-        onclick="document.getElementById('editDialog').close()">
-        Anuluj
-    </button>
-</dialog>
+<section id="settingsPanel" class="hidden">
+
+<h2>Ustawienia</h2>
 
 <div class="panel">
-    <h2>Kopie zapasowe</h2>
 
-    <button class="add" onclick="exportBackup()">
-        ↓ Eksportuj notatki
-    </button>
+<h2>Kopie zapasowe i dane</h2>
 
-    <button class="cancel"
-        onclick="document.getElementById('backupFile').click()">
-        ↑ Importuj notatki
-    </button>
+<button class="settingRow" onclick="exportBackup()">
+↓ <span>Eksportuj notatki</span> ›
+</button>
 
-    <input
-        type="file"
-        id="backupFile"
-        accept=".json,application/json"
-        class="hidden"
-        onchange="importBackup(this.files[0]); this.value='';"
-    >
+<button class="settingRow"
+onclick="document.getElementById('backupFile').click()">
+↑ <span>Importuj notatki</span> ›
+</button>
 
-    <p style="color:#999;font-size:12px">
-        Twoje notatki są przechowywane lokalnie
-        na urządzeniu.
-    </p>
+<input type="file" id="backupFile"
+accept=".json,application/json"
+class="hidden"
+onchange="importBackup(this.files[0]); this.value='';">
 
-    <p id="offlineStatus"
-       style="color:#d4b477;font-size:13px">
-        Sprawdzanie trybu offline...
-    </p>
+<p class="subtitle">
+Twoje notatki są zapisywane lokalnie na urządzeniu.
+</p>
+
 </div>
 
-<footer>BOSS PLANNER • v0.3</footer>
+<div class="panel">
+
+<h2>Informacje</h2>
+
+<p>BOSS PLANNER v1.0</p>
+
+<p id="offlineStatus" class="subtitle">
+Sprawdzanie modułu offline...
+</p>
+
+<p class="subtitle">
+Bez reklam. Bez powiadomień. Bez abonamentu.
+</p>
+
+<button class="cancel" onclick="location.reload()">
+Odśwież aplikację
+</button>
+
+</div>
+
+</section>
+
+<dialog id="taskDialog">
+
+<h2 id="dialogTitle">Nowe zadanie</h2>
+
+<label for="editText">Treść notatki</label>
+
+<textarea id="editText" rows="4"
+placeholder="Co masz do zrobienia?"></textarea>
+
+<label for="editDate">Data</label>
+
+<input type="date" id="editDate">
+
+<label for="editPriority">Priorytet</label>
+
+<select id="editPriority">
+<option value="blue">🔵 Zwykłe</option>
+<option value="orange">🟠 Ważne</option>
+<option value="red">🔴 Pilne</option>
+</select>
+
+<button class="add" onclick="saveTask()">
+Zapisz zadanie
+</button>
+
+<button class="cancel"
+onclick="document.getElementById('taskDialog').close()">
+Anuluj
+</button>
+
+</dialog>
+
+<footer>BOSS PLANNER • v1.0</footer>
+
+</main>
 
 <nav class="bottomNav">
-    <button id="weekTab" onclick="setView('week')">
-        <span class="navIcon">▤</span>
-        Tydzień
-    </button>
 
-    <button id="monthTab" onclick="setView('month')">
-        <span class="navIcon">▦</span>
-        Miesiąc
-    </button>
+<button id="weekTab" onclick="setView('week')">
+<svg viewBox="0 0 24 24">
+<rect x="3" y="5" width="18" height="16" rx="3"/>
+<path d="M7 3v4M17 3v4M3 10h18M7 15h10"/>
+</svg>
+Tydzień
+</button>
 
-    <button id="notesTab" onclick="setView('notes')">
-        <span class="navIcon">☷</span>
-        Notatki
-    </button>
+<button id="monthTab" onclick="setView('month')">
+<svg viewBox="0 0 24 24">
+<rect x="3" y="5" width="18" height="16" rx="3"/>
+<path d="M7 3v4M17 3v4M3 10h18M9 10v11M15 10v11M3 15h18"/>
+</svg>
+Miesiąc
+</button>
+
+<button id="notesTab" onclick="setView('notes')">
+<svg viewBox="0 0 24 24">
+<rect x="5" y="3" width="14" height="18" rx="3"/>
+<path d="M9 8h6M9 12h6M9 16h4"/>
+</svg>
+Notatki
+</button>
+
+<button id="settingsTab" onclick="setView('settings')">
+<svg viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="3"/>
+<path d="M10 3h4l1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/>
+</svg>
+Ustawienia
+</button>
+
 </nav>
 
 <script>
 
 const colors = {
-    blue: "#459eff",
-    orange: "#ffa640",
-    red: "#ef5350",
-    green: "#56b870"
+    blue: "#3182ce",
+    orange: "#e6a020",
+    red: "#e34e4e",
+    green: "#35a65b"
+};
+
+const priorities = {
+    blue: ["Zwykłe", "#eaf3ff", "#2866a5"],
+    orange: ["Ważne", "#fff4df", "#966100"],
+    red: ["Pilne", "#ffeded", "#b52d2d"],
+    green: ["Zrobione", "#e8f6ec", "#278343"]
 };
 
 const names = [
@@ -427,6 +678,8 @@ let selected = new Date();
 let view = "week";
 let editing = null;
 
+const $ = id => document.getElementById(id);
+
 function dateKey(d) {
     return d.getFullYear() + "-" +
         String(d.getMonth() + 1).padStart(2, "0") + "-" +
@@ -434,36 +687,42 @@ function dateKey(d) {
 }
 
 function parseDate(key) {
-    const [y, m, d] = key.split("-").map(Number);
-    return new Date(y, m - 1, d, 12);
+    const [y,m,d] = key.split("-").map(Number);
+    return new Date(y,m-1,d,12);
+}
+
+function fullDate(d) {
+    return d.toLocaleDateString("pl-PL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
 }
 
 function monday(d) {
     const date = new Date(d);
     date.setDate(
-        date.getDate() - (date.getDay() + 6) % 7
+        date.getDate() - (date.getDay()+6)%7
     );
     return date;
 }
 
 function weekNumber(d) {
     const date = new Date(Date.UTC(
-        d.getFullYear(),
-        d.getMonth(),
-        d.getDate()
+        d.getFullYear(), d.getMonth(), d.getDate()
     ));
 
     date.setUTCDate(
-        date.getUTCDate() + 4 -
-        (date.getUTCDay() || 7)
+        date.getUTCDate()+4-(date.getUTCDay()||7)
     );
 
     const start = new Date(
-        Date.UTC(date.getUTCFullYear(), 0, 1)
+        Date.UTC(date.getUTCFullYear(),0,1)
     );
 
     return Math.ceil(
-        (((date - start) / 86400000) + 1) / 7
+        (((date-start)/86400000)+1)/7
     );
 }
 
@@ -481,57 +740,40 @@ function save() {
 function setView(newView) {
     view = newView;
     render();
+    window.scrollTo(0,0);
 }
 
 function goToday() {
     selected = new Date();
+
+    if (view !== "week" && view !== "month") {
+        view = "week";
+    }
+
     render();
 }
 
 function navigate(direction) {
     if (view === "week") {
         selected.setDate(
-            selected.getDate() + direction * 7
+            selected.getDate()+direction*7
         );
-    } else {
+    } else if (view === "month") {
         const day = selected.getDate();
 
         selected.setDate(1);
         selected.setMonth(
-            selected.getMonth() + direction
+            selected.getMonth()+direction
         );
 
         const last = new Date(
             selected.getFullYear(),
-            selected.getMonth() + 1,
-            0
+            selected.getMonth()+1,0
         ).getDate();
 
-        selected.setDate(Math.min(day, last));
+        selected.setDate(Math.min(day,last));
     }
 
-    render();
-}
-
-function addTask() {
-    const input = document.getElementById("note");
-    const text = input.value.trim();
-
-    if (!text) return;
-
-    const key = dateKey(selected);
-
-    if (!tasks[key]) tasks[key] = [];
-
-    tasks[key].push({
-        text: text,
-        priority: document.getElementById("priority").value,
-        done: false
-    });
-
-    input.value = "";
-
-    save();
     render();
 }
 
@@ -540,6 +782,7 @@ function makeDay(date, showName) {
     const button = document.createElement("button");
 
     button.className = "day";
+    button.setAttribute("aria-label", fullDate(date));
 
     if (key === dateKey(selected)) {
         button.classList.add("selected");
@@ -560,7 +803,7 @@ function makeDay(date, showName) {
         const label = document.createElement("div");
         label.className = "day-name";
         label.textContent = names[
-            (date.getDay() + 6) % 7
+            (date.getDay()+6)%7
         ];
         button.appendChild(label);
     }
@@ -574,14 +817,14 @@ function makeDay(date, showName) {
     const dots = document.createElement("div");
     dots.className = "dots";
 
-    const priorities = new Set(
+    const marks = new Set(
         (tasks[key] || []).map(
             t => t.done ? "green" : t.priority
         )
     );
 
-    priorities.forEach(priority => {
-        const dot = document.createElement("div");
+    marks.forEach(priority => {
+        const dot = document.createElement("span");
         dot.className = "dot";
         dot.style.background = colors[priority];
         dots.appendChild(dot);
@@ -598,46 +841,44 @@ function makeDay(date, showName) {
 }
 
 function renderCalendar() {
-    const calendar = document.getElementById("calendar");
-    const title = document.getElementById("calendarTitle");
-    const weekLabel = document.getElementById("weekNumber");
-
+    const calendar = $("calendar");
     calendar.innerHTML = "";
-    calendar.className = "calendar " + view;
+    calendar.className = "calendar "+view;
 
     if (view === "week") {
         const start = monday(selected);
         const end = new Date(start);
 
-        end.setDate(end.getDate() + 6);
+        end.setDate(end.getDate()+6);
 
         const format = {
             day: "numeric",
             month: "short"
         };
 
-        title.textContent =
-            start.toLocaleDateString("pl-PL", format) +
-            " – " +
-            end.toLocaleDateString("pl-PL", format);
+        $("calendarTitle").textContent =
+            start.toLocaleDateString("pl-PL",format)
+            + " – " +
+            end.toLocaleDateString("pl-PL",format);
 
-        weekLabel.textContent =
-            "Tydzień " + weekNumber(selected);
+        $("weekNumber").textContent =
+            "Tydzień "+weekNumber(selected);
 
-        for (let i = 0; i < 7; i++) {
+        for(let i=0;i<7;i++) {
             const d = new Date(start);
-            d.setDate(d.getDate() + i);
-            calendar.appendChild(makeDay(d, true));
+            d.setDate(d.getDate()+i);
+            calendar.appendChild(makeDay(d,true));
         }
     }
 
     if (view === "month") {
-        title.textContent = selected.toLocaleDateString(
-            "pl-PL",
-            { month: "long", year: "numeric" }
-        );
+        $("calendarTitle").textContent =
+            selected.toLocaleDateString("pl-PL",{
+                month:"long",
+                year:"numeric"
+            });
 
-        weekLabel.textContent = "";
+        $("weekNumber").textContent = "";
 
         names.forEach(name => {
             const label = document.createElement("div");
@@ -648,96 +889,102 @@ function renderCalendar() {
 
         const first = new Date(
             selected.getFullYear(),
-            selected.getMonth(),
-            1
+            selected.getMonth(),1
         );
 
         const start = monday(first);
 
         const last = new Date(
             selected.getFullYear(),
-            selected.getMonth() + 1,
-            0
+            selected.getMonth()+1,0
         );
 
         const cells = Math.ceil(
-            (((first.getDay() + 6) % 7) +
-            last.getDate()) / 7
-        ) * 7;
+            (((first.getDay()+6)%7)+last.getDate())/7
+        )*7;
 
-        for (let i = 0; i < cells; i++) {
+        for(let i=0;i<cells;i++) {
             const d = new Date(start);
-            d.setDate(d.getDate() + i);
-            calendar.appendChild(makeDay(d, false));
+            d.setDate(d.getDate()+i);
+            calendar.appendChild(makeDay(d,false));
         }
     }
 }
 
-function openEdit(key, index) {
-    const task = tasks[key][index];
+function openAdd() {
+    editing = null;
 
-    editing = { key, index };
+    $("dialogTitle").textContent = "Nowe zadanie";
+    $("editText").value = "";
+    $("editDate").value = dateKey(selected);
+    $("editPriority").value = "blue";
 
-    document.getElementById("editText").value =
-        task.text;
-
-    document.getElementById("editPriority").value =
-        task.priority;
-
-    document.getElementById("editDate").value = key;
-
-    document.getElementById("editDialog").showModal();
+    $("taskDialog").showModal();
 }
 
-function saveEdit() {
-    if (!editing) return;
+function openEdit(key,index) {
+    const task = tasks[key][index];
 
-    const text =
-        document.getElementById("editText").value.trim();
+    editing = {key,index};
 
-    const newKey =
-        document.getElementById("editDate").value;
+    $("dialogTitle").textContent = "Edytuj zadanie";
+    $("editText").value = task.text;
+    $("editDate").value = key;
+    $("editPriority").value = task.priority;
 
-    if (!text || !newKey) {
+    $("taskDialog").showModal();
+}
+
+function saveTask() {
+    const text = $("editText").value.trim();
+    const key = $("editDate").value;
+    const priority = $("editPriority").value;
+
+    if (!text || !key) {
         alert("Uzupełnij notatkę i datę.");
         return;
     }
 
-    const task = tasks[editing.key][editing.index];
+    if (editing) {
+        const task = tasks[editing.key][editing.index];
 
-    task.text = text;
-    task.priority =
-        document.getElementById("editPriority").value;
+        task.text = text;
+        task.priority = priority;
 
-    if (newKey !== editing.key) {
-        tasks[editing.key].splice(editing.index, 1);
+        if (key !== editing.key) {
+            tasks[editing.key].splice(editing.index,1);
 
-        if (!tasks[newKey]) tasks[newKey] = [];
+            if (!tasks[key]) tasks[key] = [];
 
-        tasks[newKey].push(task);
+            tasks[key].push(task);
+        }
+    } else {
+        if (!tasks[key]) tasks[key] = [];
+
+        tasks[key].push({
+            text,
+            priority,
+            done:false
+        });
     }
 
-    selected = parseDate(newKey);
+    selected = parseDate(key);
     editing = null;
 
-    document.getElementById("editDialog").close();
+    $("taskDialog").close();
 
     save();
     render();
 }
 
-function taskRow(task, key, index, showDate) {
+function taskRow(task,key,index) {
     const row = document.createElement("div");
     row.className = "task";
 
-    row.style.borderColor =
-        colors[task.done ? "green" : task.priority];
-
     const check = document.createElement("input");
-
     check.type = "checkbox";
     check.checked = task.done;
-    check.setAttribute("aria-label", "Oznacz jako wykonane");
+    check.setAttribute("aria-label","Zadanie wykonane");
 
     check.onchange = () => {
         task.done = check.checked;
@@ -747,130 +994,207 @@ function taskRow(task, key, index, showDate) {
 
     const content = document.createElement("div");
     content.className = "taskContent";
+    content.textContent = task.text;
 
-    const text = document.createElement("div");
-    text.textContent = task.text;
+    if(task.done) content.classList.add("done");
 
-    if (task.done) text.className = "done";
+    content.onclick = () => openEdit(key,index);
 
-    content.appendChild(text);
+    const priority = priorities[
+        task.done ? "green" : task.priority
+    ] || priorities.blue;
 
-    if (showDate) {
-        const date = document.createElement("div");
-        date.className = "taskDate";
+    const label = document.createElement("span");
+    label.className = "priorityLabel";
+    label.textContent = priority[0];
+    label.style.background = priority[1];
+    label.style.color = priority[2];
 
-        date.textContent = parseDate(key)
-            .toLocaleDateString("pl-PL");
+    const more = document.createElement("button");
+    more.className = "smallButton";
+    more.textContent = "•••";
+    more.setAttribute("aria-label","Opcje zadania");
 
-        content.appendChild(date);
-    }
+    more.onclick = () => {
+        const menu = document.createElement("dialog");
 
-    const edit = document.createElement("button");
-    edit.className = "smallButton";
-    edit.textContent = "✎";
-    edit.setAttribute("aria-label", "Edytuj");
+        menu.innerHTML =
+            '<h2>Opcje zadania</h2>'+
+            '<button class="cancel" data-action="edit">Edytuj zadanie</button>'+
+            '<button class="cancel" data-action="delete" style="color:#c33">Usuń zadanie</button>'+
+            '<button class="cancel" data-action="cancel">Anuluj</button>';
 
-    edit.onclick = () => openEdit(key, index);
+        document.body.appendChild(menu);
 
-    const remove = document.createElement("button");
-    remove.className = "smallButton";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", "Usuń");
+        menu.addEventListener("close",()=>menu.remove());
 
-    remove.onclick = () => {
-        if (confirm("Usunąć notatkę?")) {
-            tasks[key].splice(index, 1);
-            save();
-            render();
-        }
+        menu.querySelectorAll("button").forEach(button=>{
+            button.onclick = () => {
+                const action = button.dataset.action;
+
+                menu.close();
+
+                if(action==="edit") {
+                    openEdit(key,index);
+                }
+
+                if(action==="delete") {
+                    if(confirm("Usunąć zadanie?")) {
+                        tasks[key].splice(index,1);
+                        save();
+                        render();
+                    }
+                }
+            };
+        });
+
+        menu.showModal();
     };
 
-    row.append(check, content, edit, remove);
+    row.append(check,content,label,more);
 
     return row;
 }
 
-function renderTasks() {
-    const key = dateKey(selected);
+function countText(n) {
+    if(n===1) return "1 zadanie";
 
-    document.getElementById("selectedDate").textContent =
-        selected.toLocaleDateString("pl-PL", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-
-    const list = document.getElementById("tasks");
-    list.innerHTML = "";
-
-    const entries = tasks[key] || [];
-
-    if (!entries.length) {
-        list.textContent = "Brak notatek na ten dzień.";
+    if(n%10>=2 && n%10<=4 &&
+       !(n%100>=12 && n%100<=14)) {
+        return n+" zadania";
     }
 
-    entries.forEach((task, index) => {
-        list.appendChild(
-            taskRow(task, key, index, false)
-        );
+    return n+" zadań";
+}
+
+function renderTasks() {
+    const key = dateKey(selected);
+    const entries = tasks[key] || [];
+
+    $("selectedDate").textContent = fullDate(selected);
+    $("taskCount").textContent = countText(entries.length);
+
+    const list = $("tasks");
+    list.innerHTML = "";
+
+    if(!entries.length) {
+        list.innerHTML =
+            '<div class="empty">Brak zadań na ten dzień.</div>';
+    }
+
+    entries.forEach((task,index)=>{
+        list.appendChild(taskRow(task,key,index));
     });
 }
 
 function renderAll() {
-    const list = document.getElementById("allTasks");
+    const list = $("allTasks");
     list.innerHTML = "";
 
     const today = dateKey(new Date());
+    const filter = $("filter").value;
+    const search = $("search").value.toLowerCase();
+
     let count = 0;
 
     Object.keys(tasks).sort().forEach(key => {
-        if (key < today) return;
 
-        tasks[key].forEach((task, index) => {
-            if (task.done) return;
+        const entries = tasks[key]
+            .map((task,index)=>({task,index}))
+            .filter(({task})=>{
 
-            list.appendChild(
-                taskRow(task, key, index, true)
-            );
+                if(!task.text.toLowerCase().includes(search))
+                    return false;
 
+                if(filter==="upcoming")
+                    return key>=today && !task.done;
+
+                if(filter==="pending")
+                    return !task.done;
+
+                if(filter==="done")
+                    return task.done;
+
+                return true;
+            });
+
+        if(!entries.length) return;
+
+        const group = document.createElement("div");
+        group.className = "group";
+
+        const title = document.createElement("div");
+        title.className = "groupTitle";
+        title.textContent = fullDate(parseDate(key));
+
+        const body = document.createElement("div");
+        body.className = "groupTasks";
+
+        entries.forEach(({task,index})=>{
+            body.appendChild(taskRow(task,key,index));
             count++;
         });
+
+        group.append(title,body);
+        list.appendChild(group);
     });
 
-    if (count === 0) {
-        list.textContent = "Brak nadchodzących zadań.";
+    if(!count) {
+        list.innerHTML =
+            '<div class="empty">Brak zadań.</div>';
     }
 }
 
 function render() {
-    document.getElementById("weekTab")
-        .classList.toggle("active", view === "week");
+    ["week","month","notes","settings"].forEach(name=>{
+        $(name+"Tab").classList.toggle(
+            "active",view===name
+        );
+    });
 
-    document.getElementById("monthTab")
-        .classList.toggle("active", view === "month");
+    const calendarView =
+        view==="week" || view==="month";
 
-    document.getElementById("notesTab")
-        .classList.toggle("active", view === "notes");
+    $("calendarSection").classList.toggle(
+        "hidden",!calendarView
+    );
 
-    const notesView = view === "notes";
+    $("dayPanel").classList.toggle(
+        "hidden",!calendarView
+    );
 
-    document.getElementById("calendarSection")
-        .classList.toggle("hidden", notesView);
+    $("allPanel").classList.toggle(
+        "hidden",view!=="notes"
+    );
 
-    document.getElementById("dayPanel")
-        .classList.toggle("hidden", notesView);
+    $("settingsPanel").classList.toggle(
+        "hidden",view!=="settings"
+    );
 
-    document.getElementById("allPanel")
-        .classList.toggle("hidden", !notesView);
-
-    if (notesView) {
-        renderAll();
-    } else {
+    if(calendarView) {
         renderCalendar();
         renderTasks();
     }
+
+    if(view==="notes") renderAll();
 }
+
+let touchX = 0;
+let touchY = 0;
+
+$("calendar").addEventListener("touchstart",e=>{
+    touchX = e.changedTouches[0].screenX;
+    touchY = e.changedTouches[0].screenY;
+},{passive:true});
+
+$("calendar").addEventListener("touchend",e=>{
+    const dx = e.changedTouches[0].screenX-touchX;
+    const dy = e.changedTouches[0].screenY-touchY;
+
+    if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*1.5) {
+        navigate(dx<0 ? 1 : -1);
+    }
+},{passive:true});
 
 render();
 
@@ -879,26 +1203,20 @@ render();
 <script src="./backup.js"></script>
 
 <script>
-if ("serviceWorker" in navigator) {
+if("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js")
-        .then(() => navigator.serviceWorker.ready)
-        .then(() => {
-            document.getElementById(
-                "offlineStatus"
-            ).textContent =
+        .then(()=>navigator.serviceWorker.ready)
+        .then(()=>{
+            $("offlineStatus").textContent =
                 "✓ Moduł offline aktywny";
         })
-        .catch(() => {
-            document.getElementById(
-                "offlineStatus"
-            ).textContent =
-                "Nie udało się aktywować trybu offline";
+        .catch(()=>{
+            $("offlineStatus").textContent =
+                "Moduł offline niedostępny";
         });
 } else {
-    document.getElementById(
-        "offlineStatus"
-    ).textContent =
-        "Przeglądarka nie obsługuje trybu offline";
+    $("offlineStatus").textContent =
+        "Tryb offline nieobsługiwany";
 }
 </script>
 
